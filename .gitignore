@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+
+# Environment files
+.env
+.env.local
+.env.production
+
+# Database
+database/*.sqlite
+database/*.sqlite-journal
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Generated files
+public/qrcodes/*
+!public/qrcodes/.gitkeep
+public/exports/*
+!public/exports/.gitkeep
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Build
+dist/
+build/
+
+# Temp files
+tmp/
+temp/
+*.tmp
+
+# Coverage
+coverage/

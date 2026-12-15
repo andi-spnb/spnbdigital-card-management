@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Pemilik Toko - SPNBDigital</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#F0F7FF',
+              100: '#E0EFFF',
+              500: '#0878F9',
+              600: '#0062D6',
+              700: '#004FB8',
+              800: '#0B2038',
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 to-slate-100">
+  
+  <div class="min-h-screen py-8 px-4">
+    
+    <div class="max-w-lg mx-auto">
+      
+      <!-- Logo -->
+      <div class="flex items-center justify-center space-x-2 mb-6">
+        <img src="../assets/images/logo.png" alt="SPNBDigital" class="w-10 h-10 object-contain">
+        <span class="text-xl font-bold text-slate-800">SPNBDigital</span>
+      </div>
+      
+      <!-- Loading State -->
+      <div id="loadingState" class="bg-white rounded-2xl shadow-xl p-8 text-center">
+        <div class="animate-spin w-10 h-10 border-4 border-blue-200 border-t-blue-600 rounded-full mx-auto mb-4"></div>
+        <p class="text-slate-500">Memverifikasi token...</p>
+      </div>
+      
+      <!-- Error State -->
+      <div id="errorState" class="hidden bg-white rounded-2xl shadow-xl p-8 text-center">
+        <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="15" x2="9" y1="9" y2="15"></line>
+            <line x1="9" x2="15" y1="9" y2="15"></line>
+          </svg>
+        </div>
+        <h2 class="text-lg font-bold text-slate-900 mb-2">Akses Ditolak</h2>
+        <p id="errorMessage" class="text-slate-500 text-sm">Token tidak valid atau sudah kadaluarsa.</p>
+      </div>
+      
+      <!-- Main Content -->
+      <div id="mainContent" class="hidden space-y-4">
+        
+        <!-- Header Card -->
+        <div class="bg-gradient-to-r from-blue-600 to-blue-700 rounded-2xl shadow-xl p-6 text-white">
+          <div class="flex items-center space-x-3 mb-4">
+            <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-xl font-bold">Portal Pemilik Toko</h1>
+              <p class="text-blue-100 text-sm">Kelola informasi toko Anda</p>
+            </div>
+          </div>
+          
+          <div class="bg-white/10 rounded-xl p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-blue-100 text-sm">Nama Toko</span>
+              <span id="headerStoreName" class="font-bold">-</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Store Info Card -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100">
+            <h2 class="font-bold text-slate-900">Informasi Toko</h2>
+          </div>
+          
+          <form id="storeForm" onsubmit="handleUpdate(event)" class="p-6 space-y-5">
+            
+            <!-- Store Name -->
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Toko</label>
+              <input 
+                type="text" 
+                id="storeName"
+                required
+                class="w-full px-4 py-3 text-sm rounded-xl border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+              >
+            </div>
+            
+            <!-- Owner Name (Read Only) -->
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Pemilik</label>
+              <input 
+                type="text" 
+                id="ownerName"
+                readonly
+                class="w-full px-4 py-3 text-sm rounded-xl border-slate-200 bg-slate-50 text-slate-500"
+              >
+            </div>
+            
+            <!-- WhatsApp (Read Only) -->
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nomor WhatsApp</label>
+              <input 
+                type="text" 
+                id="whatsapp"
+                readonly
+                class="w-full px-4 py-3 text-sm rounded-xl border-slate-200 bg-slate-50 text-slate-500"
+              >
+            </div>
+            
+            <!-- Google Review URL -->
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">URL Google Review</label>
+              <input 
+                type="url" 
+                id="googleReviewUrl"
+                required
+                class="w-full px-4 py-3 text-sm rounded-xl border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+              >
+              <p class="text-xs text-slate-500 mt-1">Perubahan URL akan langsung berlaku</p>
+            </div>
+            
+            <!-- Address -->
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Alamat Toko</label>
+              <textarea 
+                id="address"
+                rows="2"
+                class="w-full px-4 py-3 text-sm rounded-xl border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+              ></textarea>
+            </div>
+            
+            <!-- Success/Error Message -->
+            <div id="formMessage" class="hidden p-3 rounded-xl text-sm"></div>
+            
+            <!-- Submit Button -->
+            <button 
+              type="submit" 
+              id="submitBtn"
+              class="w-full py-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white rounded-xl text-sm font-bold shadow-lg shadow-blue-500/25 transition flex items-center justify-center space-x-2"
+            >
+              <span id="submitBtnText">Simpan Perubahan</span>
+              <svg id="submitBtnSpinner" class="hidden w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+            </button>
+            
+          </form>
+        </div>
+        
+        <!-- Card Info -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100">
+            <h2 class="font-bold text-slate-900">Informasi Kartu</h2>
+          </div>
+          
+          <div class="p-6 space-y-4">
+            <div class="flex items-center justify-between py-2 border-b border-slate-100">
+              <span class="text-sm text-slate-500">ID Kartu</span>
+              <span id="cardId" class="text-sm font-bold text-slate-900">-</span>
+            </div>
+            <div class="flex items-center justify-between py-2 border-b border-slate-100">
+              <span class="text-sm text-slate-500">Status</span>
+              <span id="cardStatus" class="px-2 py-1 text-xs font-bold rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200">Aktif</span>
+            </div>
+            <div class="flex items-center justify-between py-2">
+              <span class="text-sm text-slate-500">Tanggal Aktivasi</span>
+              <span id="activatedAt" class="text-sm text-slate-700">-</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- QR Code Section -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100">
+            <h2 class="font-bold text-slate-900">QR Code Toko Anda</h2>
+          </div>
+          
+          <div class="p-6 text-center">
+            <div id="qrCodeContainer" class="bg-white p-4 rounded-xl border-2 border-dashed border-slate-200 inline-block mb-4">
+              <img id="qrCodeImage" src="" alt="QR Code" class="w-48 h-48">
+            </div>
+            <p class="text-sm text-slate-500 mb-4">Pelanggan dapat scan QR ini untuk memberikan ulasan</p>
+            <div class="flex items-center justify-center space-x-2 p-3 bg-slate-50 rounded-xl">
+              <code id="publicUrl" class="text-xs text-slate-600 break-all"></code>
+              <button onclick="copyPublicUrl()" class="p-2 text-slate-400 hover:text-blue-600 hover:bg-white rounded-lg flex-shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect height="13" rx="2" width="13" x="9" y="9"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        
+      </div>
+      
+      <!-- Footer -->
+      <p class="text-center text-xs text-slate-400 mt-6">
+        © 2026 SPNBDigital. Semua hak dilindungi.
+      </p>
+      
+    </div>
+    
+  </div>
+  
+  <!-- Scripts -->
+  <script src="../assets/js/api.js"></script>
+  
+  <script>
+    let managementToken = '';
+    let cardData = null;
+    let storeData = null;
+    
+    // Initialize
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Get token from URL
+      const pathParts = window.location.pathname.split('/');
+      managementToken = pathParts[pathParts.length - 1];
+      
+      if (!managementToken) {
+        showError('Token tidak valid');
+        return;
+      }
+      
+      await verifyAndLoad();
+    });
+    
+    // Verify token and load data
+    async function verifyAndLoad() {
+      try {
+        // Verify token
+        const verifyResponse = await API.owner.verify(managementToken);
+        
+        if (!verifyResponse.success || !verifyResponse.data.valid) {
+          showError(verifyResponse.data?.message || 'Token tidak valid');
+          return;
+        }
+        
+        // Load store data
+        const storeResponse = await API.owner.getStore(managementToken);
+        
+        if (!storeResponse.success) {
+          showError('Gagal memuat data toko');
+          return;
+        }
+        
+        storeData = storeResponse.data.store;
+        
+        // Load card data
+        const cardResponse = await API.owner.getCard(managementToken);
+        if (cardResponse.success) {
+          cardData = cardResponse.data.card;
+        }
+        
+        // Show main content
+        showMainContent();
+        
+      } catch (error) {
+        showError(error.message || 'Terjadi kesalahan');
+      }
+    }
+    
+    // Show error state
+    function showError(message) {
+      document.getElementById('loadingState').classList.add('hidden');
+      document.getElementById('errorState').classList.remove('hidden');
+      document.getElementById('errorMessage').textContent = message;
+    }
+    
+    // Show main content
+    function showMainContent() {
+      document.getElementById('loadingState').classList.add('hidden');
+      document.getElementById('mainContent').classList.remove('hidden');
+      
+      // Populate store data
+      document.getElementById('headerStoreName').textContent = storeData.name;
+      document.getElementById('storeName').value = storeData.name;
+      document.getElementById('ownerName').value = storeData.owner_name;
+      document.getElementById('whatsapp').value = storeData.whatsapp;
+      document.getElementById('googleReviewUrl').value = storeData.google_review_url;
+      document.getElementById('address').value = storeData.address || '';
+      
+      // Populate card data
+      if (cardData) {
+        document.getElementById('cardId').textContent = cardData.card_id;
+        document.getElementById('activatedAt').textContent = cardData.activated_at 
+          ? new Date(cardData.activated_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+          : '-';
+        
+        // QR Code and URL - we need to get public token somehow
+        // For now, construct from card_id pattern
+        const publicUrl = `${window.location.origin}/c/${cardData.card_id.replace('SPNB-', '')}`;
+        document.getElementById('publicUrl').textContent = publicUrl;
+        
+        // QR Code image (placeholder - would need actual token)
+        document.getElementById('qrCodeImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(publicUrl)}`;
+      }
+    }
+    
+    // Handle form update
+    async function handleUpdate(event) {
+      event.preventDefault();
+      
+      const storeName = document.getElementById('storeName').value.trim();
+      const googleReviewUrl = document.getElementById('googleReviewUrl').value.trim();
+      const address = document.getElementById('address').value.trim();
+      
+      // Show loading
+      const btn = document.getElementById('submitBtn');
+      const btnText = document.getElementById('submitBtnText');
+      const btnSpinner = document.getElementById('submitBtnSpinner');
+      const formMessage = document.getElementById('formMessage');
+      
+      btn.disabled = true;
+      btnText.textContent = 'Menyimpan...';
+      btnSpinner.classList.remove('hidden');
+      formMessage.classList.add('hidden');
+      
+      try {
+        const response = await API.owner.updateStore(managementToken, {
+          storeName,
+          googleReviewUrl,
+          address
+        });
+        
+        if (response.success) {
+          // Update header
+          document.getElementById('headerStoreName').textContent = storeName;
+          
+          // Show success
+          formMessage.classList.remove('hidden', 'bg-red-50', 'text-red-600', 'border-red-200');
+          formMessage.classList.add('bg-emerald-50', 'text-emerald-600', 'border', 'border-emerald-200');
+          formMessage.textContent = 'Perubahan berhasil disimpan!';
+          
+          setTimeout(() => {
+            formMessage.classList.add('hidden');
+          }, 3000);
+        }
+      } catch (error) {
+        formMessage.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-600', 'border-emerald-200');
+        formMessage.classList.add('bg-red-50', 'text-red-600', 'border', 'border-red-200');
+        formMessage.textContent = error.message || 'Gagal menyimpan perubahan';
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'Simpan Perubahan';
+        btnSpinner.classList.add('hidden');
+      }
+    }
+    
+    // Copy public URL
+    async function copyPublicUrl() {
+      const url = document.getElementById('publicUrl').textContent;
+      try {
+        await navigator.clipboard.writeText(url);
+        alert('URL berhasil disalin!');
+      } catch (e) {
+        alert('Gagal menyalin URL');
+      }
+    }
+  </script>
+  
+</body>
+</html>

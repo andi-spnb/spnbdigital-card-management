@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Batch Produksi - SPNBDigital</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#F0F7FF',
+              100: '#E0EFFF',
+              500: '#0878F9',
+              600: '#0062D6',
+              700: '#004FB8',
+              800: '#0B2038',
+              900: '#082A52',
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body class="bg-[#EBF1F9]">
+  
+  <div class="admin-layout">
+    
+    <!-- Sidebar Container -->
+    <div id="sidebarContainer"></div>
+    
+    <!-- Main Content -->
+    <div class="main-content" id="mainWrapper">
+      
+      <!-- Header Container -->
+      <div id="headerContainer"></div>
+      
+      <!-- Page Content -->
+      <main class="p-4 sm:p-6" id="mainContent">
+        
+        <!-- Action Bar -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 sm:p-4 mb-4 sm:mb-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            
+            <!-- Search -->
+            <div class="relative flex-1 sm:max-w-md">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" x2="16.65" y1="21" y2="16.65"></line>
+              </svg>
+              <input 
+                type="text" 
+                id="searchInput"
+                placeholder="Cari batch number..."
+                class="w-full pl-9 sm:pl-10 pr-4 py-2 sm:py-2.5 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                onkeyup="handleSearch()"
+              >
+            </div>
+            
+            <!-- Generate Button -->
+            <a 
+              href="/app/generator-qr.html"
+              class="inline-flex items-center justify-center px-4 py-2 sm:py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-bold shadow-sm transition space-x-2"
+            >
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <line x1="12" x2="12" y1="5" y2="19"></line>
+                <line x1="5" x2="19" y1="12" y2="12"></line>
+              </svg>
+              <span>Generate Batch Baru</span>
+            </a>
+          </div>
+        </div>
+        
+        <!-- Batches Container -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 sm:px-5 py-3 sm:py-4 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900">Daftar Batch Produksi</h2>
+            <span class="text-xs text-slate-500" id="batchCount">0 batch</span>
+          </div>
+          
+          <!-- Desktop Table -->
+          <div class="hidden sm:block overflow-x-auto" id="tableContainer">
+            <!-- Table will be rendered here -->
+          </div>
+          
+          <!-- Mobile Card View -->
+          <div class="sm:hidden" id="mobileBatchContainer">
+            <!-- Mobile cards will be rendered here -->
+          </div>
+          
+          <!-- Pagination -->
+          <div class="px-4 sm:px-5 py-3 sm:py-4 border-t border-slate-200" id="paginationContainer">
+            <!-- Pagination will be rendered here -->
+          </div>
+        </div>
+        
+      </main>
+      
+    </div>
+    
+  </div>
+  
+  <!-- Batch Detail Modal -->
+  <div id="batchDetailModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeDetailModal()"></div>
+    <div class="absolute inset-4 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-3xl sm:max-h-[90vh] bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900" id="modalBatchNumber">-</h3>
+          <p class="text-xs text-slate-500" id="modalBatchDate">-</p>
+        </div>
+        <button onclick="closeDetailModal()" class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" x2="6" y1="6" y2="18"></line>
+            <line x1="6" x2="18" y1="6" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="flex-1 overflow-auto p-5" id="modalContent">
+        <!-- Cards list will be rendered here -->
+      </div>
+      <div class="px-5 py-4 border-t border-slate-100 flex items-center justify-between">
+        <div class="text-sm text-slate-500" id="modalCardCount">0 kartu</div>
+        <div class="flex items-center space-x-2">
+          <button onclick="downloadBatchQR()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-semibold flex items-center space-x-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" x2="12" y1="15" y2="3"></line>
+            </svg>
+            <span>Download QR</span>
+          </button>
+          <button onclick="exportBatchCSV()" class="px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-sm font-semibold flex items-center space-x-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" x2="8" y1="13" y2="13"></line>
+              <line x1="16" x2="8" y1="17" y2="17"></line>
+            </svg>
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Scripts -->
+  <script src="../assets/js/utils.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/components.js"></script>
+  <script src="../assets/js/app.js"></script>
+  
+  <script>
+    // State
+    let currentPage = 1;
+    let itemsPerPage = 10;
+    let batchesData = [];
+    let totalBatches = 0;
+    let selectedBatch = null;
+    let selectedBatchCards = [];
+    
+    // Page initialization
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Check auth
+      const isLoggedIn = await Auth.checkAuth();
+      if (!isLoggedIn) return;
+      
+      // Render layout
+      App.renderLayout('batch', 'Batch', 'Kelola batch produksi kartu');
+      
+      // Show skeleton loading first
+      showSkeletonLoading();
+      
+      // Load batches from API
+      await loadBatches();
+    });
+    
+    // Show skeleton loading
+    function showSkeletonLoading() {
+      document.getElementById('tableContainer').innerHTML = Components.renderSkeletonTable(5, 6);
+      document.getElementById('mobileBatchContainer').innerHTML = Components.renderSkeletonMobileCards(5);
+      document.getElementById('paginationContainer').innerHTML = `
+        <div class="flex justify-center">
+          <div class="skeleton skeleton-text w-32"></div>
+        </div>
+      `;
+    }
+    
+    // Load batches from API
+    async function loadBatches() {
+      try {
+        const search = document.getElementById('searchInput').value;
+        
+        const params = {
+          page: currentPage,
+          limit: itemsPerPage
+        };
+        
+        if (search) params.search = search;
+        
+        const response = await API.batches.list(params);
+        
+        if (response.success) {
+          batchesData = response.data.batches;
+          totalBatches = response.data.pagination.total;
+          document.getElementById('batchCount').textContent = `${totalBatches} batch`;
+          renderTable();
+          renderPagination(response.data.pagination);
+        }
+      } catch (error) {
+        console.error('Error loading batches:', error);
+        Components.showToast('Gagal memuat data batch', 'error');
+      }
+    }
+    
+    // Handle search with debounce
+    let searchTimeout;
+    function handleSearch() {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        currentPage = 1;
+        loadBatches();
+      }, 300);
+    }
+    
+    // Handle page change
+    function handlePageChange(page) {
+      currentPage = page;
+      showSkeletonLoading();
+      loadBatches();
+    }
+    
+    // Render table
+    function renderTable() {
+      const container = document.getElementById('tableContainer');
+      const mobileContainer = document.getElementById('mobileBatchContainer');
+      
+      if (batchesData.length === 0) {
+        const emptyHtml = `
+          <div class="p-8 text-center">
+            <svg class="w-12 h-12 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <rect height="6" width="6" x="3" y="3"></rect>
+              <rect height="6" width="6" x="15" y="3"></rect>
+              <rect height="6" width="6" x="3" y="15"></rect>
+              <rect height="3" width="3" x="15" y="15"></rect>
+            </svg>
+            <p class="text-slate-500">Belum ada batch</p>
+            <a href="/app/generator-qr.html" class="mt-3 inline-flex px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold">
+              Generate Batch Pertama
+            </a>
+          </div>
+        `;
+        container.innerHTML = emptyHtml;
+        mobileContainer.innerHTML = emptyHtml;
+        return;
+      }
+      
+      // Desktop Table
+      const rows = batchesData.map((batch, index) => {
+        const rowNum = (currentPage - 1) * itemsPerPage + index + 1;
+        const activeCount = batch.active_count || 0;
+        const totalCount = batch.card_count || 0;
+        const progress = totalCount > 0 ? Math.round((activeCount / totalCount) * 100) : 0;
+        
+        return `
+          <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50">
+            <td class="py-3 px-4 text-sm text-slate-500 font-medium">${rowNum}</td>
+            <td class="py-3 px-4">
+              <span class="text-sm font-bold text-blue-600">${batch.batch_number}</span>
+            </td>
+            <td class="py-3 px-4 text-center">
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-slate-100 text-sm font-bold text-slate-700">
+                ${totalCount}
+              </span>
+            </td>
+            <td class="py-3 px-4">
+              <div class="flex items-center space-x-2">
+                <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full" style="width: ${progress}%"></div>
+                </div>
+                <span class="text-xs text-slate-500 w-12">${activeCount}/${totalCount}</span>
+              </div>
+            </td>
+            <td class="py-3 px-4 text-sm text-slate-500">${formatDate(batch.created_at)}</td>
+            <td class="py-3 px-4">
+              <div class="flex items-center justify-end space-x-1">
+                <button 
+                  onclick="viewBatchDetail(${batch.id})"
+                  class="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
+                  title="Lihat Detail"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+                <button 
+                  onclick="quickDownloadQR(${batch.id})"
+                  class="p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition"
+                  title="Download QR"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" x2="12" y1="15" y2="3"></line>
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      
+      container.innerHTML = `
+        <table class="w-full">
+          <thead class="bg-slate-50 border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-4 text-left text-xs font-semibold text-slate-500 uppercase w-12">No</th>
+              <th class="py-3 px-4 text-left text-xs font-semibold text-slate-500 uppercase">Batch Number</th>
+              <th class="py-3 px-4 text-center text-xs font-semibold text-slate-500 uppercase w-24">Kartu</th>
+              <th class="py-3 px-4 text-left text-xs font-semibold text-slate-500 uppercase w-40">Aktivasi</th>
+              <th class="py-3 px-4 text-left text-xs font-semibold text-slate-500 uppercase w-32">Tanggal</th>
+              <th class="py-3 px-4 text-right text-xs font-semibold text-slate-500 uppercase w-24">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows}
+          </tbody>
+        </table>
+      `;
+      
+      // Mobile Card View
+      const mobileCards = batchesData.map((batch) => {
+        const activeCount = batch.active_count || 0;
+        const totalCount = batch.card_count || 0;
+        const progress = totalCount > 0 ? Math.round((activeCount / totalCount) * 100) : 0;
+        
+        return `
+          <div class="p-4 border-b border-slate-100 last:border-0">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <span class="text-sm font-bold text-blue-600">${batch.batch_number}</span>
+                <p class="text-xs text-slate-400 mt-0.5">${formatDate(batch.created_at)}</p>
+              </div>
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-blue-100 text-sm font-bold text-blue-700">
+                ${totalCount}
+              </span>
+            </div>
+            <div class="mb-3">
+              <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+                <span>Aktivasi</span>
+                <span>${activeCount}/${totalCount} (${progress}%)</span>
+              </div>
+              <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full" style="width: ${progress}%"></div>
+              </div>
+            </div>
+            <div class="flex items-center justify-end space-x-2 pt-3 border-t border-slate-100">
+              <button 
+                onclick="viewBatchDetail(${batch.id})"
+                class="px-3 py-1.5 text-xs font-semibold text-blue-600 bg-blue-50 rounded-lg"
+              >
+                Detail
+              </button>
+              <button 
+                onclick="quickDownloadQR(${batch.id})"
+                class="px-3 py-1.5 text-xs font-semibold text-emerald-600 bg-emerald-50 rounded-lg"
+              >
+                Download
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      
+      mobileContainer.innerHTML = mobileCards;
+    }
+    
+    // Render pagination
+    function renderPagination(pagination) {
+      const container = document.getElementById('paginationContainer');
+      const { total, page, limit, totalPages } = pagination;
+      
+      if (totalPages <= 1) {
+        container.innerHTML = `
+          <div class="text-xs sm:text-sm text-slate-500 text-center sm:text-left">
+            Menampilkan ${total} batch
+          </div>
+        `;
+        return;
+      }
+      
+      const start = (page - 1) * limit + 1;
+      const end = Math.min(page * limit, total);
+      
+      let pages = [];
+      const maxVisible = window.innerWidth < 640 ? 3 : 5;
+      
+      if (totalPages <= maxVisible) {
+        pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+      } else {
+        if (page <= 2) {
+          pages = [1, 2, '...', totalPages];
+        } else if (page >= totalPages - 1) {
+          pages = [1, '...', totalPages - 1, totalPages];
+        } else {
+          pages = [1, '...', page, '...', totalPages];
+        }
+      }
+      
+      const pagesHtml = pages.map(p => {
+        if (p === '...') {
+          return `<span class="px-1 sm:px-2 text-slate-400">...</span>`;
+        }
+        return `
+          <button 
+            class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs sm:text-sm font-semibold transition ${
+              p === page 
+                ? 'bg-blue-600 text-white' 
+                : 'border border-slate-200 text-slate-600 hover:bg-slate-50'
+            }"
+            onclick="handlePageChange(${p})"
+            ${p === page ? 'disabled' : ''}
+          >
+            ${p}
+          </button>
+        `;
+      }).join('');
+      
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm text-slate-500 order-2 sm:order-1">
+            ${start}-${end} dari ${total}
+          </div>
+          <div class="flex items-center space-x-1 order-1 sm:order-2">
+            <button 
+              class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-slate-200 text-slate-400 hover:bg-slate-50 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+              onclick="handlePageChange(${page - 1})"
+              ${page === 1 ? 'disabled' : ''}
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            ${pagesHtml}
+            <button 
+              class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-slate-200 text-slate-400 hover:bg-slate-50 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+              onclick="handlePageChange(${page + 1})"
+              ${page === totalPages ? 'disabled' : ''}
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+    
+    // View batch detail
+    async function viewBatchDetail(batchId) {
+      try {
+        Components.showLoading('Memuat detail batch...');
+        
+        // Get batch info
+        const batchResponse = await API.batches.get(batchId);
+        if (!batchResponse.success) throw new Error('Gagal memuat batch');
+        
+        selectedBatch = batchResponse.data.batch;
+        
+        // Get cards in batch
+        const cardsResponse = await API.batches.getCards(batchId);
+        if (!cardsResponse.success) throw new Error('Gagal memuat kartu');
+        
+        selectedBatchCards = cardsResponse.data.cards;
+        
+        Components.hideLoading();
+        
+        // Update modal
+        document.getElementById('modalBatchNumber').textContent = selectedBatch.batch_number;
+        document.getElementById('modalBatchDate').textContent = `Dibuat: ${formatDate(selectedBatch.created_at)}`;
+        document.getElementById('modalCardCount').textContent = `${selectedBatchCards.length} kartu`;
+        
+        // Render cards list
+        renderBatchCards();
+        
+        // Show modal
+        document.getElementById('batchDetailModal').classList.remove('hidden');
+        
+      } catch (error) {
+        Components.hideLoading();
+        Components.showToast(error.message || 'Gagal memuat detail', 'error');
+      }
+    }
+    
+    // Render batch cards in modal
+    function renderBatchCards() {
+      const container = document.getElementById('modalContent');
+      
+      if (selectedBatchCards.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-slate-500">
+            Tidak ada kartu dalam batch ini
+          </div>
+        `;
+        return;
+      }
+      
+      const cardsHtml = selectedBatchCards.map(card => {
+        const status = getCardStatus(card);
+        const statusBadge = getStatusBadge(status);
+        
+        return `
+          <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100 mb-2 last:mb-0">
+            <div class="flex items-center space-x-3">
+              <div class="w-10 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center">
+                <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect height="6" width="6" x="3" y="3"></rect>
+                  <rect height="6" width="6" x="15" y="3"></rect>
+                  <rect height="6" width="6" x="3" y="15"></rect>
+                  <rect height="3" width="3" x="15" y="15"></rect>
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-bold text-slate-900">${card.card_id}</p>
+                <p class="text-xs text-slate-500">Klaim: <span class="font-mono">${card.claim_code || '-'}</span></p>
+              </div>
+            </div>
+            <div class="flex items-center space-x-3">
+              ${statusBadge}
+              ${card.store ? `<span class="text-xs text-slate-500 hidden sm:inline">${card.store.name}</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      
+      container.innerHTML = cardsHtml;
+    }
+    
+    // Close detail modal
+    function closeDetailModal() {
+      document.getElementById('batchDetailModal').classList.add('hidden');
+      selectedBatch = null;
+      selectedBatchCards = [];
+    }
+    
+    // Quick download QR for batch
+    async function quickDownloadQR(batchId) {
+      try {
+        Components.showToast('Memulai download...', 'info');
+        
+        // Use API URL for download
+        const downloadUrl = API.batches.getQrDownloadUrl(batchId);
+        window.open(downloadUrl, '_blank');
+        
+      } catch (error) {
+        Components.showToast('Gagal download: ' + error.message, 'error');
+      }
+    }
+    
+    // Download batch QR from modal
+    function downloadBatchQR() {
+      if (!selectedBatch) return;
+      quickDownloadQR(selectedBatch.id);
+    }
+    
+    // Export batch CSV
+    async function exportBatchCSV() {
+      if (!selectedBatch || selectedBatchCards.length === 0) return;
+      
+      try {
+        // Build CSV content
+        let csv = 'ID Kartu,Token Publik,Kode Klaim,Status,Nama Toko,URL Google Review\n';
+        
+        selectedBatchCards.forEach(card => {
+          const status = getCardStatus(card);
+          const storeName = card.store?.name || '';
+          const googleUrl = card.store?.google_review_url || '';
+          csv += `${card.card_id},${card.public_token},${card.claim_code || ''},${status},${storeName},${googleUrl}\n`;
+        });
+        
+        // Download
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${selectedBatch.batch_number}-cards.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+        
+        Components.showToast('CSV berhasil didownload', 'success');
+        
+      } catch (error) {
+        Components.showToast('Gagal export CSV: ' + error.message, 'error');
+      }
+    }
+    
+    // Helper functions
+    function getCardStatus(card) {
+      if (card.access_status === 'DISABLED') return 'disabled';
+      if (card.activation_status === 'ACTIVE') return 'active';
+      return 'inactive';
+    }
+    
+    function getStatusBadge(status) {
+      const badges = {
+        'active': '<span class="inline-flex px-2 py-1 text-[10px] font-bold rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200">Aktif</span>',
+        'inactive': '<span class="inline-flex px-2 py-1 text-[10px] font-bold rounded-full bg-amber-50 text-amber-600 border border-amber-200">Belum Aktif</span>',
+        'disabled': '<span class="inline-flex px-2 py-1 text-[10px] font-bold rounded-full bg-red-50 text-red-600 border border-red-200">Nonaktif</span>'
+      };
+      return badges[status] || badges['inactive'];
+    }
+    
+    function formatDate(dateStr) {
+      if (!dateStr) return '-';
+      return new Date(dateStr).toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+    }
+  </script>
+  
+</body>
+</html>

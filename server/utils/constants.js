@@ -1,0 +1,128 @@
+/**
+ * SPNBDigital - Constants
+ * Konstanta yang digunakan di seluruh aplikasi
+ */
+
+// Card statuses
+const CARD_SALES_STATUS = {
+  STOCK: 'STOCK',
+  SOLD: 'SOLD'
+};
+
+const CARD_ACTIVATION_STATUS = {
+  UNACTIVATED: 'UNACTIVATED',
+  ACTIVE: 'ACTIVE'
+};
+
+const CARD_ACCESS_STATUS = {
+  ENABLED: 'ENABLED',
+  DISABLED: 'DISABLED',
+  REVOKED: 'REVOKED'
+};
+
+const CARD_QR_STATUS = {
+  GENERATED: 'GENERATED',
+  PRINTED: 'PRINTED',
+  VERIFIED: 'VERIFIED'
+};
+
+const CARD_NFC_STATUS = {
+  URL_READY: 'URL_READY',
+  WRITTEN: 'WRITTEN',
+  VERIFIED: 'VERIFIED'
+};
+
+// Order statuses
+const ORDER_STATUS = {
+  PENDING: 'pending',
+  PAID: 'paid',
+  PROCESSING: 'processing',
+  SHIPPED: 'shipped',
+  COMPLETED: 'completed',
+  CANCELLED: 'cancelled'
+};
+
+const PAYMENT_STATUS = {
+  UNPAID: 'unpaid',
+  PARTIAL: 'partial',
+  PAID: 'paid',
+  REFUNDED: 'refunded'
+};
+
+// User roles
+const USER_ROLES = {
+  ADMIN: 'admin',
+  SUPERADMIN: 'superadmin'
+};
+
+// Audit log actions
+const AUDIT_ACTIONS = {
+  // Auth
+  LOGIN_SUCCESS: 'LOGIN_SUCCESS',
+  LOGIN_FAILED: 'LOGIN_FAILED',
+  LOGOUT: 'LOGOUT',
+
+  // Cards
+  CARDS_GENERATED: 'CARDS_GENERATED',
+  CARD_ACTIVATED: 'CARD_ACTIVATED',
+  CARD_DISABLED: 'CARD_DISABLED',
+  CARD_ENABLED: 'CARD_ENABLED',
+  CARD_SOLD: 'CARD_SOLD',
+  CARD_SCANNED: 'CARD_SCANNED',
+  
+  // Activation
+  ACTIVATION_FAILED: 'ACTIVATION_FAILED',
+
+  // Store
+  STORE_CREATED: 'STORE_CREATED',
+  STORE_UPDATED: 'STORE_UPDATED',
+  STORE_UPDATED_BY_OWNER: 'STORE_UPDATED_BY_OWNER',
+
+  // Management Token
+  MANAGEMENT_TOKEN_GENERATED: 'MANAGEMENT_TOKEN_GENERATED',
+  MANAGEMENT_TOKEN_REVOKED: 'MANAGEMENT_TOKEN_REVOKED'
+};
+
+const ACTOR_TYPES = {
+  ADMIN: 'admin',
+  OWNER: 'owner',
+  SYSTEM: 'system',
+  PUBLIC: 'public'
+};
+
+// Batch statuses
+const BATCH_STATUS = {
+  COMPLETED: 'completed',
+  PARTIAL: 'partial',
+  FAILED: 'failed'
+};
+
+// Pagination defaults
+const PAGINATION = {
+  DEFAULT_PAGE: 1,
+  DEFAULT_LIMIT: 20,
+  MAX_LIMIT: 100
+};
+
+// Token lengths
+const TOKEN_LENGTHS = {
+  PUBLIC_TOKEN: 8,
+  CLAIM_CODE: 8,
+  MANAGEMENT_TOKEN: 32
+};
+
+module.exports = {
+  CARD_SALES_STATUS,
+  CARD_ACTIVATION_STATUS,
+  CARD_ACCESS_STATUS,
+  CARD_QR_STATUS,
+  CARD_NFC_STATUS,
+  ORDER_STATUS,
+  PAYMENT_STATUS,
+  USER_ROLES,
+  AUDIT_ACTIONS,
+  ACTOR_TYPES,
+  BATCH_STATUS,
+  PAGINATION,
+  TOKEN_LENGTHS
+};

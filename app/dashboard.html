@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - SPNBDigital</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#F0F7FF',
+              100: '#E0EFFF',
+              500: '#0878F9',
+              600: '#0062D6',
+              700: '#004FB8',
+              800: '#0B2038',
+              900: '#082A52',
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body class="bg-[#EBF1F9]">
+  
+  <div class="admin-layout">
+    
+    <!-- Sidebar Container -->
+    <div id="sidebarContainer"></div>
+    
+    <!-- Main Content -->
+    <div class="main-content" id="mainWrapper">
+      
+      <!-- Header Container -->
+      <div id="headerContainer"></div>
+      
+      <!-- Page Content -->
+      <main class="p-4 sm:p-6" id="mainContent">
+        
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6" id="statsContainer">
+          <!-- Stats will be rendered here -->
+        </div>
+        
+        <!-- Two Column Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+          
+          <!-- Recent Activity Table (2/3 width) -->
+          <div class="lg:col-span-2">
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h2 class="text-sm font-bold text-slate-900">Aktivitas Terbaru</h2>
+                <a href="/app/riwayat.html" class="text-xs text-blue-600 font-semibold hover:text-blue-700">
+                  Lihat Semua →
+                </a>
+              </div>
+              <div class="overflow-x-auto" id="activityTableContainer">
+                <!-- Table will be rendered here -->
+              </div>
+            </div>
+          </div>
+          
+          <!-- Donut Chart (1/3 width) -->
+          <div class="lg:col-span-1">
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+              <h2 class="text-sm font-bold text-slate-900 mb-4">Status Kartu</h2>
+              
+              <!-- Donut Chart -->
+              <div class="flex justify-center mb-4" id="chartContainer">
+                <!-- Chart will be rendered here -->
+              </div>
+              
+              <!-- Legend -->
+              <div class="space-y-2" id="legendContainer">
+                <!-- Legend will be rendered here -->
+              </div>
+            </div>
+          </div>
+          
+        </div>
+        
+      </main>
+      
+    </div>
+    
+  </div>
+  
+  <!-- Scripts -->
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/utils.js"></script>
+  <script src="../assets/js/components.js"></script>
+  <script src="../assets/js/app.js"></script>
+  
+  <script>
+    // Page initialization
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Check auth
+      const isLoggedIn = await Auth.checkAuth();
+      if (!isLoggedIn) return;
+      
+      // Render layout
+      App.renderLayout('dashboard', 'Dashboard', 'Ringkasan aktivitas dan data kartu Anda');
+      
+      // Show skeleton loading first
+      showSkeletonLoading();
+      
+      // Load data from API
+      await loadDashboardData();
+    });
+    
+    // Show skeleton loading
+    function showSkeletonLoading() {
+      // Stats skeleton
+      document.getElementById('statsContainer').innerHTML = Components.renderSkeletonStats(4);
+      
+      // Table skeleton
+      document.getElementById('activityTableContainer').innerHTML = Components.renderSkeletonTable(5, 4);
+      
+      // Chart skeleton
+      document.getElementById('chartContainer').innerHTML = `
+        <div class="skeleton w-32 h-32 rounded-full"></div>
+      `;
+      document.getElementById('legendContainer').innerHTML = `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between py-2 border-b border-slate-100">
+            <div class="flex items-center space-x-2">
+              <div class="skeleton w-3 h-3 rounded-full"></div>
+              <div class="skeleton skeleton-text-sm w-16"></div>
+            </div>
+            <div class="skeleton skeleton-text w-8"></div>
+          </div>
+          <div class="flex items-center justify-between py-2 border-b border-slate-100">
+            <div class="flex items-center space-x-2">
+              <div class="skeleton w-3 h-3 rounded-full"></div>
+              <div class="skeleton skeleton-text-sm w-20"></div>
+            </div>
+            <div class="skeleton skeleton-text w-8"></div>
+          </div>
+          <div class="flex items-center justify-between py-2">
+            <div class="flex items-center space-x-2">
+              <div class="skeleton w-3 h-3 rounded-full"></div>
+              <div class="skeleton skeleton-text-sm w-24"></div>
+            </div>
+            <div class="skeleton skeleton-text w-8"></div>
+          </div>
+        </div>
+      `;
+    }
+    
+    // Load dashboard data from API
+    async function loadDashboardData() {
+      try {
+        // Fetch stats and activities in parallel
+        const [statsResponse, activityResponse] = await Promise.all([
+          API.dashboard.getStats(),
+          API.dashboard.getRecentActivity(5)
+        ]);
+        
+        if (statsResponse.success) {
+          renderStats(statsResponse.data.stats);
+          renderDonutChart(statsResponse.data.stats);
+        }
+        
+        if (activityResponse.success) {
+          renderActivityTable(activityResponse.data.activities);
+        }
+      } catch (error) {
+        console.error('Error loading dashboard:', error);
+        showError('Gagal memuat data dashboard');
+      }
+    }
+    
+    // Show error message
+    function showError(message) {
+      document.getElementById('statsContainer').innerHTML = `
+        <div class="col-span-4 bg-red-50 border border-red-200 rounded-xl p-4 text-center text-red-600">
+          ${message}
+        </div>
+      `;
+    }
+    
+    // Render statistics cards
+    function renderStats(stats) {
+      const container = document.getElementById('statsContainer');
+      
+      const cards = [
+        {
+          label: 'Total Kartu',
+          value: stats.totalCards,
+          change: `${stats.todayActivations} hari ini`,
+          changeType: 'positive',
+          color: 'blue'
+        },
+        {
+          label: 'Aktif',
+          value: stats.activeCards,
+          change: formatPercent(stats.activeCards, stats.totalCards),
+          changeType: 'positive',
+          color: 'emerald'
+        },
+        {
+          label: 'Belum Aktif',
+          value: stats.inactiveCards,
+          change: formatPercent(stats.inactiveCards, stats.totalCards),
+          changeType: 'neutral',
+          color: 'amber'
+        },
+        {
+          label: 'Total Toko',
+          value: stats.totalStores,
+          change: `${stats.recentActivations} minggu ini`,
+          changeType: 'positive',
+          color: 'purple'
+        }
+      ];
+      
+      container.innerHTML = cards.map(card => `
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5">
+          <div class="text-[11px] sm:text-xs text-slate-500 font-medium mb-1">${card.label}</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-slate-900">${formatNumber(card.value)}</div>
+          <div class="text-[10px] sm:text-xs font-semibold mt-1 ${
+            card.changeType === 'positive' ? 'text-emerald-600' : 
+            card.changeType === 'negative' ? 'text-red-600' : 'text-amber-600'
+          }">${card.change}</div>
+        </div>
+      `).join('');
+    }
+    
+    // Render activity table
+    function renderActivityTable(activities) {
+      const container = document.getElementById('activityTableContainer');
+      
+      if (!activities || activities.length === 0) {
+        container.innerHTML = `
+          <div class="p-8 text-center text-slate-500">
+            Belum ada aktivitas
+          </div>
+        `;
+        return;
+      }
+      
+      const rows = activities.map(activity => {
+        const statusBadge = getActivityBadge(activity.action);
+        const details = activity.details || {};
+        return `
+          <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50">
+            <td class="py-3 px-3 sm:px-4 text-xs sm:text-sm text-slate-500" data-label="Waktu">${formatDateTime(activity.created_at)}</td>
+            <td class="py-3 px-3 sm:px-4 text-xs sm:text-sm font-semibold text-slate-900" data-label="Kartu">${details.cardId || '-'}</td>
+            <td class="py-3 px-3 sm:px-4 text-xs sm:text-sm text-slate-700 hidden sm:table-cell" data-label="Toko">${details.storeName || activity.actor_name || '-'}</td>
+            <td class="py-3 px-3 sm:px-4 text-right" data-label="Status">${statusBadge}</td>
+          </tr>
+        `;
+      }).join('');
+      
+      container.innerHTML = `
+        <table class="w-full">
+          <thead class="bg-slate-50 border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-3 sm:px-4 text-left text-[10px] sm:text-xs font-semibold text-slate-500 uppercase">Waktu</th>
+              <th class="py-3 px-3 sm:px-4 text-left text-[10px] sm:text-xs font-semibold text-slate-500 uppercase">Kartu</th>
+              <th class="py-3 px-3 sm:px-4 text-left text-[10px] sm:text-xs font-semibold text-slate-500 uppercase hidden sm:table-cell">Toko</th>
+              <th class="py-3 px-3 sm:px-4 text-right text-[10px] sm:text-xs font-semibold text-slate-500 uppercase">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows}
+          </tbody>
+        </table>
+      `;
+    }
+    
+    // Get activity badge based on type
+    function getActivityBadge(action) {
+      const badges = {
+        'CARD_ACTIVATED': '<span class="inline-flex px-2 py-1 text-xs font-bold rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200">Aktivasi</span>',
+        'CARD_SCANNED': '<span class="inline-flex px-2 py-1 text-xs font-bold rounded-full bg-blue-50 text-blue-600 border border-blue-200">Scan</span>',
+        'CARDS_GENERATED': '<span class="inline-flex px-2 py-1 text-xs font-bold rounded-full bg-purple-50 text-purple-600 border border-purple-200">Generate</span>',
+        'STORE_UPDATED_BY_OWNER': '<span class="inline-flex px-2 py-1 text-xs font-bold rounded-full bg-amber-50 text-amber-600 border border-amber-200">Update Toko</span>',
+        'CARD_DISABLED': '<span class="inline-flex px-2 py-1 text-xs font-bold rounded-full bg-red-50 text-red-600 border border-red-200">Nonaktif</span>',
+        'CARD_ENABLED': '<span class="inline-flex px-2 py-1 text-xs font-bold rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200">Aktifkan</span>',
+        'LOGIN_SUCCESS': '<span class="inline-flex px-2 py-1 text-xs font-bold rounded-full bg-blue-50 text-blue-600 border border-blue-200">Login</span>',
+        'LOGOUT': '<span class="inline-flex px-2 py-1 text-xs font-bold rounded-full bg-slate-100 text-slate-600 border border-slate-200">Logout</span>'
+      };
+      return badges[action] || '<span class="inline-flex px-2 py-1 text-xs font-bold rounded-full bg-slate-100 text-slate-600 border border-slate-200">-</span>';
+    }
+    
+    // Render donut chart
+    function renderDonutChart(stats) {
+      const chartContainer = document.getElementById('chartContainer');
+      const legendContainer = document.getElementById('legendContainer');
+      
+      const total = stats.totalCards || 1;
+      const active = stats.activeCards || 0;
+      const inactive = stats.inactiveCards || 0;
+      const disabled = stats.disabledCards || 0;
+      
+      const activePercent = Math.round((active / total) * 100);
+      
+      // Calculate stroke-dasharray values (circumference = 2 * PI * r = 2 * 3.14159 * 14 ≈ 88)
+      const circumference = 88;
+      const activeLength = (active / total) * circumference;
+      const inactiveLength = (inactive / total) * circumference;
+      const disabledLength = (disabled / total) * circumference;
+      
+      // Offsets
+      const activeOffset = 0;
+      const inactiveOffset = -activeLength;
+      const disabledOffset = -(activeLength + inactiveLength);
+      
+      chartContainer.innerHTML = `
+        <div class="relative w-32 h-32">
+          <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+            <!-- Background circle -->
+            <circle cx="18" cy="18" r="14" fill="transparent" stroke="#E2E8F0" stroke-width="4"></circle>
+            
+            <!-- Active segment (green) -->
+            <circle cx="18" cy="18" r="14" fill="transparent" 
+                    stroke="#10B981" 
+                    stroke-width="4" 
+                    stroke-dasharray="${activeLength} ${circumference - activeLength}"
+                    stroke-dashoffset="${activeOffset}"
+                    stroke-linecap="round"></circle>
+            
+            <!-- Inactive segment (amber) -->
+            <circle cx="18" cy="18" r="14" fill="transparent" 
+                    stroke="#F59E0B" 
+                    stroke-width="4" 
+                    stroke-dasharray="${inactiveLength} ${circumference - inactiveLength}"
+                    stroke-dashoffset="${inactiveOffset}"
+                    stroke-linecap="round"></circle>
+            
+            <!-- Disabled segment (red) -->
+            <circle cx="18" cy="18" r="14" fill="transparent" 
+                    stroke="#EF4444" 
+                    stroke-width="4" 
+                    stroke-dasharray="${disabledLength} ${circumference - disabledLength}"
+                    stroke-dashoffset="${disabledOffset}"
+                    stroke-linecap="round"></circle>
+          </svg>
+          
+          <!-- Center text -->
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span class="text-2xl font-extrabold text-slate-900">${activePercent}%</span>
+            <span class="text-xs text-slate-500 font-medium">Aktif</span>
+          </div>
+        </div>
+      `;
+      
+      // Render legend
+      legendContainer.innerHTML = `
+        <div class="flex items-center justify-between py-2 border-b border-slate-100">
+          <div class="flex items-center space-x-2">
+            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+            <span class="text-sm text-slate-600">Aktif</span>
+          </div>
+          <span class="text-sm font-bold text-slate-900">${formatNumber(active)}</span>
+        </div>
+        <div class="flex items-center justify-between py-2 border-b border-slate-100">
+          <div class="flex items-center space-x-2">
+            <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+            <span class="text-sm text-slate-600">Belum Aktif</span>
+          </div>
+          <span class="text-sm font-bold text-slate-900">${formatNumber(inactive)}</span>
+        </div>
+        <div class="flex items-center justify-between py-2">
+          <div class="flex items-center space-x-2">
+            <span class="w-3 h-3 rounded-full bg-red-500"></span>
+            <span class="text-sm text-slate-600">Dinonaktifkan</span>
+          </div>
+          <span class="text-sm font-bold text-slate-900">${formatNumber(disabled)}</span>
+        </div>
+      `;
+    }
+    
+    // Helper functions
+    function formatNumber(num) {
+      return (num || 0).toLocaleString('id-ID');
+    }
+    
+    function formatPercent(value, total) {
+      if (!total) return '0%';
+      return Math.round((value / total) * 100) + '%';
+    }
+    
+    function formatDateTime(dateStr) {
+      if (!dateStr) return '-';
+      const date = new Date(dateStr);
+      return date.toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+  </script>
+  
+</body>
+</html>

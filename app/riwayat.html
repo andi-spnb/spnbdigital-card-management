@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riwayat Aktivitas - SPNBDigital</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#F0F7FF',
+              100: '#E0EFFF',
+              500: '#0878F9',
+              600: '#0062D6',
+              700: '#004FB8',
+              800: '#0B2038',
+              900: '#082A52',
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body class="bg-[#EBF1F9]">
+  
+  <div class="admin-layout">
+    
+    <!-- Sidebar Container -->
+    <div id="sidebarContainer"></div>
+    
+    <!-- Main Content -->
+    <div class="main-content" id="mainWrapper">
+      
+      <!-- Header Container -->
+      <div id="headerContainer"></div>
+      
+      <!-- Page Content -->
+      <main class="p-4 sm:p-6" id="mainContent">
+        
+        <!-- Filter Bar -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 sm:p-4 mb-4 sm:mb-6">
+          <div class="flex flex-col gap-3">
+            
+            <!-- Date Range -->
+            <div class="grid grid-cols-2 gap-2 sm:gap-3">
+              <div>
+                <label class="text-xs font-medium text-slate-500 mb-1 block">Dari</label>
+                <input 
+                  type="date" 
+                  id="dateFrom"
+                  class="w-full px-3 py-2 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                  onchange="handleFilter()"
+                >
+              </div>
+              <div>
+                <label class="text-xs font-medium text-slate-500 mb-1 block">Sampai</label>
+                <input 
+                  type="date" 
+                  id="dateTo"
+                  class="w-full px-3 py-2 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                  onchange="handleFilter()"
+                >
+              </div>
+            </div>
+            
+            <!-- Type Filter & Reset -->
+            <div class="flex items-center gap-2">
+              <select 
+                id="typeFilter"
+                class="flex-1 px-3 py-2 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                onchange="handleFilter()"
+              >
+                <option value="all">Semua Aktivitas</option>
+                <option value="card_activated">Kartu Diaktivasi</option>
+                <option value="card_disabled">Kartu Dinonaktifkan</option>
+                <option value="card_updated">Kartu Diperbarui</option>
+                <option value="card_generated">Kartu Digenerate</option>
+                <option value="store_created">Toko Dibuat</option>
+                <option value="store_updated">Toko Diperbarui</option>
+                <option value="store_deleted">Toko Dihapus</option>
+                <option value="user_login">Login</option>
+                <option value="user_logout">Logout</option>
+              </select>
+              
+              <button 
+                onclick="resetFilter()"
+                class="px-3 sm:px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition whitespace-nowrap"
+              >
+                Reset
+              </button>
+            </div>
+            
+          </div>
+        </div>
+        
+        <!-- Activity Timeline -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 sm:px-5 py-3 sm:py-4 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900">Riwayat Aktivitas</h2>
+            <span class="text-xs text-slate-500" id="activityCount">0 aktivitas</span>
+          </div>
+          
+          <div id="activityContainer" class="divide-y divide-slate-100">
+            <!-- Activities will be rendered here -->
+          </div>
+          
+          <!-- Pagination -->
+          <div class="px-4 sm:px-5 py-3 sm:py-4 border-t border-slate-200" id="paginationContainer">
+            <!-- Pagination will be rendered here -->
+          </div>
+        </div>
+        
+      </main>
+      
+    </div>
+    
+  </div>
+  
+  <!-- Scripts -->
+  <script src="../assets/js/utils.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/components.js"></script>
+  <script src="../assets/js/app.js"></script>
+  
+  <script>
+    // State
+    let currentPage = 1;
+    let itemsPerPage = 15;
+    let totalActivities = 0;
+    let activitiesData = [];
+    let isLoading = false;
+    
+    // Page initialization
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Check auth
+      const isLoggedIn = await Auth.checkAuth();
+      if (!isLoggedIn) return;
+      
+      // Render layout
+      App.renderLayout('riwayat', 'Riwayat', 'Lihat semua aktivitas sistem');
+      
+      // Set default date range (last 30 days)
+      const today = new Date();
+      const thirtyDaysAgo = new Date(today);
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      
+      document.getElementById('dateTo').value = today.toISOString().split('T')[0];
+      document.getElementById('dateFrom').value = thirtyDaysAgo.toISOString().split('T')[0];
+      
+      // Show skeleton loading first
+      showSkeletonLoading();
+      
+      // Load activities from API
+      await loadActivities();
+    });
+    
+    // Show skeleton loading
+    function showSkeletonLoading() {
+      document.getElementById('activityContainer').innerHTML = Components.renderSkeletonTimeline(5);
+      document.getElementById('paginationContainer').innerHTML = `
+        <div class="flex justify-center">
+          <div class="skeleton skeleton-text w-32"></div>
+        </div>
+      `;
+    }
+    
+    // Load and render activities from API
+    async function loadActivities() {
+      if (isLoading) return;
+      isLoading = true;
+      
+      try {
+        const dateFrom = document.getElementById('dateFrom').value;
+        const dateTo = document.getElementById('dateTo').value;
+        const type = document.getElementById('typeFilter').value;
+        
+        // Build query params untuk API
+        const params = {
+          page: currentPage,
+          limit: itemsPerPage
+        };
+        
+        if (type && type !== 'all') params.type = type;
+        if (dateFrom) params.dateFrom = dateFrom;
+        if (dateTo) params.dateTo = dateTo;
+        
+        const response = await API.audit.list(params);
+        
+        if (response.success) {
+          activitiesData = response.data.logs;
+          totalActivities = response.data.pagination.total;
+          
+          document.getElementById('activityCount').textContent = `${totalActivities} aktivitas`;
+          
+          renderActivities();
+          renderPagination(response.data.pagination);
+        }
+      } catch (error) {
+        console.error('Error loading activities:', error);
+        Components.showToast('Gagal memuat riwayat aktivitas', 'error');
+        
+        // Show error state
+        document.getElementById('activityContainer').innerHTML = `
+          <div class="p-8 text-center">
+            <svg class="w-12 h-12 text-red-300 mx-auto mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" x2="12" y1="8" y2="12"></line>
+              <line x1="12" x2="12.01" y1="16" y2="16"></line>
+            </svg>
+            <p class="text-slate-500">Gagal memuat data</p>
+            <button onclick="loadActivities()" class="mt-3 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold">
+              Coba Lagi
+            </button>
+          </div>
+        `;
+        document.getElementById('paginationContainer').innerHTML = '';
+      } finally {
+        isLoading = false;
+      }
+    }
+    
+    // Handle filter change
+    function handleFilter() {
+      currentPage = 1;
+      showSkeletonLoading();
+      loadActivities();
+    }
+    
+    // Reset filter
+    function resetFilter() {
+      const today = new Date();
+      const thirtyDaysAgo = new Date(today);
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      
+      document.getElementById('dateTo').value = today.toISOString().split('T')[0];
+      document.getElementById('dateFrom').value = thirtyDaysAgo.toISOString().split('T')[0];
+      document.getElementById('typeFilter').value = 'all';
+      
+      currentPage = 1;
+      showSkeletonLoading();
+      loadActivities();
+    }
+    
+    // Handle page change
+    function handlePageChange(page) {
+      const totalPages = Math.ceil(totalActivities / itemsPerPage);
+      if (page < 1 || page > totalPages) return;
+      currentPage = page;
+      showSkeletonLoading();
+      loadActivities();
+    }
+    
+    // Render activities
+    function renderActivities() {
+      const container = document.getElementById('activityContainer');
+      
+      if (activitiesData.length === 0) {
+        container.innerHTML = `
+          <div class="p-8 text-center">
+            <svg class="w-12 h-12 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <p class="text-slate-500">Tidak ada aktivitas ditemukan</p>
+            <p class="text-xs text-slate-400 mt-1">Coba ubah filter atau rentang tanggal</p>
+          </div>
+        `;
+        return;
+      }
+      
+      // Group by date
+      const grouped = {};
+      activitiesData.forEach(activity => {
+        // Gunakan created_at dari API, fallback ke timestamp
+        const timestamp = activity.created_at || activity.timestamp;
+        const date = new Date(timestamp).toLocaleDateString('id-ID', {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+        if (!grouped[date]) {
+          grouped[date] = [];
+        }
+        grouped[date].push(activity);
+      });
+      
+      let html = '';
+      
+      for (const [date, activities] of Object.entries(grouped)) {
+        html += `
+          <div class="px-4 sm:px-5 py-2 sm:py-3 bg-slate-50">
+            <h3 class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">${date}</h3>
+          </div>
+        `;
+        
+        activities.forEach(activity => {
+          // Map action dari API ke type untuk icon/badge
+          const activityType = activity.type || activity.action;
+          const { icon, iconBg, iconColor } = getActivityIcon(activityType);
+          const timestamp = activity.created_at || activity.timestamp;
+          const time = new Date(timestamp).toLocaleTimeString('id-ID', {
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+          
+          // Ambil card_id dan store_name dari berbagai kemungkinan struktur API
+          const cardId = activity.card_id || activity.cardId || activity.entity_id;
+          const storeName = activity.store_name || activity.storeName || activity.metadata?.store_name;
+          const description = activity.description || activity.message || generateDescription(activity);
+          
+          html += `
+            <div class="px-4 sm:px-5 py-3 sm:py-4 flex items-start space-x-3 sm:space-x-4 hover:bg-slate-50 transition">
+              <div class="flex-shrink-0 w-8 h-8 sm:w-10 sm:h-10 rounded-full ${iconBg} ${iconColor} flex items-center justify-center">
+                <span class="[&>svg]:w-4 [&>svg]:h-4 sm:[&>svg]:w-5 sm:[&>svg]:h-5">${icon}</span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs sm:text-sm text-slate-900 line-clamp-2">${description}</p>
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
+                  <span class="text-[10px] sm:text-xs text-slate-500">${time}</span>
+                  ${cardId ? `<span class="text-[10px] sm:text-xs text-blue-600 font-medium">${cardId}</span>` : ''}
+                  ${storeName ? `<span class="text-[10px] sm:text-xs text-slate-400 hidden sm:inline">• ${storeName}</span>` : ''}
+                  ${activity.user?.name ? `<span class="text-[10px] sm:text-xs text-slate-400 hidden sm:inline">• oleh ${activity.user.name}</span>` : ''}
+                </div>
+              </div>
+              <div class="flex-shrink-0 hidden sm:block">
+                ${getActivityBadge(activityType)}
+              </div>
+            </div>
+          `;
+        });
+      }
+      
+      container.innerHTML = html;
+    }
+    
+    // Generate description dari activity jika tidak ada
+    function generateDescription(activity) {
+      const action = activity.action || activity.type;
+      const entityType = activity.entity_type || 'item';
+      const entityId = activity.entity_id || '';
+      
+      const descriptions = {
+        'card_activated': `Kartu ${entityId} telah diaktivasi`,
+        'card_disabled': `Kartu ${entityId} telah dinonaktifkan`,
+        'card_updated': `Kartu ${entityId} telah diperbarui`,
+        'card_generated': `Kartu baru telah digenerate`,
+        'store_created': `Toko baru telah dibuat`,
+        'store_updated': `Toko telah diperbarui`,
+        'store_deleted': `Toko telah dihapus`,
+        'user_login': `Pengguna telah login`,
+        'user_logout': `Pengguna telah logout`
+      };
+      
+      return descriptions[action] || `Aktivitas ${action} pada ${entityType}`;
+    }
+    
+    // Get activity icon based on type
+    function getActivityIcon(type) {
+      const icons = {
+        'card_activated': {
+          icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>`,
+          iconBg: 'bg-emerald-100',
+          iconColor: 'text-emerald-600'
+        },
+        'card_disabled': {
+          icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="4.93" x2="19.07" y1="4.93" y2="19.07"></line>
+          </svg>`,
+          iconBg: 'bg-red-100',
+          iconColor: 'text-red-600'
+        },
+        'card_updated': {
+          icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect height="14" rx="2" width="20" x="2" y="5"></rect>
+            <line x1="2" x2="22" y1="10" y2="10"></line>
+          </svg>`,
+          iconBg: 'bg-blue-100',
+          iconColor: 'text-blue-600'
+        },
+        'card_generated': {
+          icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect height="14" rx="2" width="20" x="2" y="5"></rect>
+            <line x1="12" x2="12" y1="9" y2="15"></line>
+            <line x1="9" x2="15" y1="12" y2="12"></line>
+          </svg>`,
+          iconBg: 'bg-purple-100',
+          iconColor: 'text-purple-600'
+        },
+        'store_created': {
+          icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>`,
+          iconBg: 'bg-emerald-100',
+          iconColor: 'text-emerald-600'
+        },
+        'store_updated': {
+          icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+          </svg>`,
+          iconBg: 'bg-blue-100',
+          iconColor: 'text-blue-600'
+        },
+        'store_deleted': {
+          icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>`,
+          iconBg: 'bg-red-100',
+          iconColor: 'text-red-600'
+        },
+        'user_login': {
+          icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+            <polyline points="10 17 15 12 10 7"></polyline>
+            <line x1="15" x2="3" y1="12" y2="12"></line>
+          </svg>`,
+          iconBg: 'bg-blue-100',
+          iconColor: 'text-blue-600'
+        },
+        'user_logout': {
+          icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" x2="9" y1="12" y2="12"></line>
+          </svg>`,
+          iconBg: 'bg-slate-100',
+          iconColor: 'text-slate-600'
+        }
+      };
+      
+      return icons[type] || {
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" x2="12" y1="8" y2="12"></line>
+          <line x1="12" x2="12.01" y1="16" y2="16"></line>
+        </svg>`,
+        iconBg: 'bg-slate-100',
+        iconColor: 'text-slate-600'
+      };
+    }
+    
+    // Get activity badge based on type
+    function getActivityBadge(type) {
+      const badges = {
+        'card_activated': '<span class="inline-flex px-2 py-1 text-[10px] font-bold rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200">Aktivasi</span>',
+        'card_disabled': '<span class="inline-flex px-2 py-1 text-[10px] font-bold rounded-full bg-red-50 text-red-600 border border-red-200">Nonaktif</span>',
+        'card_updated': '<span class="inline-flex px-2 py-1 text-[10px] font-bold rounded-full bg-blue-50 text-blue-600 border border-blue-200">Update</span>',
+        'card_generated': '<span class="inline-flex px-2 py-1 text-[10px] font-bold rounded-full bg-purple-50 text-purple-600 border border-purple-200">Generate</span>',
+        'store_created': '<span class="inline-flex px-2 py-1 text-[10px] font-bold rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200">Toko Baru</span>',
+        'store_updated': '<span class="inline-flex px-2 py-1 text-[10px] font-bold rounded-full bg-blue-50 text-blue-600 border border-blue-200">Update</span>',
+        'store_deleted': '<span class="inline-flex px-2 py-1 text-[10px] font-bold rounded-full bg-red-50 text-red-600 border border-red-200">Hapus</span>',
+        'user_login': '<span class="inline-flex px-2 py-1 text-[10px] font-bold rounded-full bg-blue-50 text-blue-600 border border-blue-200">Login</span>',
+        'user_logout': '<span class="inline-flex px-2 py-1 text-[10px] font-bold rounded-full bg-slate-100 text-slate-600 border border-slate-200">Logout</span>'
+      };
+      return badges[type] || '<span class="inline-flex px-2 py-1 text-[10px] font-bold rounded-full bg-slate-100 text-slate-600 border border-slate-200">-</span>';
+    }
+    
+    // Render pagination dengan data dari API
+    function renderPagination(pagination) {
+      const container = document.getElementById('paginationContainer');
+      
+      // Jika tidak ada pagination data, hitung manual
+      const totalItems = pagination?.total || totalActivities;
+      const totalPages = pagination?.totalPages || Math.ceil(totalItems / itemsPerPage);
+      const current = pagination?.page || currentPage;
+      
+      if (totalPages <= 1) {
+        container.innerHTML = `
+          <div class="text-xs sm:text-sm text-slate-500 text-center sm:text-left">
+            Menampilkan ${totalItems} aktivitas
+          </div>
+        `;
+        return;
+      }
+      
+      const start = (current - 1) * itemsPerPage + 1;
+      const end = Math.min(current * itemsPerPage, totalItems);
+      
+      // Generate page buttons - fewer on mobile
+      let pages = [];
+      const maxVisible = window.innerWidth < 640 ? 3 : 5;
+      
+      if (totalPages <= maxVisible) {
+        pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+      } else {
+        if (current <= 2) {
+          pages = [1, 2, '...', totalPages];
+        } else if (current >= totalPages - 1) {
+          pages = [1, '...', totalPages - 1, totalPages];
+        } else {
+          pages = [1, '...', current, '...', totalPages];
+        }
+      }
+      
+      const pagesHtml = pages.map(page => {
+        if (page === '...') {
+          return `<span class="px-1 sm:px-2 text-slate-400">...</span>`;
+        }
+        return `
+          <button 
+            class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs sm:text-sm font-semibold transition ${
+              page === current 
+                ? 'bg-blue-600 text-white' 
+                : 'border border-slate-200 text-slate-600 hover:bg-slate-50'
+            }"
+            onclick="handlePageChange(${page})"
+            ${page === current ? 'disabled' : ''}
+          >
+            ${page}
+          </button>
+        `;
+      }).join('');
+      
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm text-slate-500 order-2 sm:order-1">
+            ${start}-${end} dari ${totalItems}
+          </div>
+          <div class="flex items-center space-x-1 order-1 sm:order-2">
+            <button 
+              class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-slate-200 text-slate-400 hover:bg-slate-50 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+              onclick="handlePageChange(${current - 1})"
+              ${current === 1 ? 'disabled' : ''}
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            ${pagesHtml}
+            <button 
+              class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-slate-200 text-slate-400 hover:bg-slate-50 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+              onclick="handlePageChange(${current + 1})"
+              ${current === totalPages ? 'disabled' : ''}
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+  </script>
+  
+</body>
+</html>

@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aktivasi Kartu - SPNBDigital</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#F0F7FF',
+              100: '#E0EFFF',
+              500: '#0878F9',
+              600: '#0062D6',
+              700: '#004FB8',
+              800: '#0B2038',
+              900: '#082A52',
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="/assets/css/styles.css">
+</head>
+<body class="bg-[#EBF1F9]">
+  
+  <div class="admin-layout">
+    
+    <!-- Sidebar Container -->
+    <div id="sidebarContainer"></div>
+    
+    <!-- Main Content -->
+    <div class="main-content" id="mainWrapper">
+      
+      <!-- Header Container -->
+      <div id="headerContainer"></div>
+      
+      <!-- Page Content -->
+      <main class="p-4 sm:p-6" id="mainContent">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+          
+          <!-- Preview Kartu (Di atas pada mobile) -->
+          <div class="lg:col-span-1 order-1 lg:order-2">
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden lg:sticky lg:top-20">
+              <div class="px-4 py-3 border-b border-slate-100 bg-slate-50">
+                <h2 class="text-sm font-bold text-slate-900">Preview Kartu</h2>
+              </div>
+              
+              <div class="p-4">
+                <!-- Card Preview -->
+                <div class="relative" id="cardPreview">
+                  <div class="aspect-[1.6/1] bg-gradient-to-br from-slate-800 via-slate-900 to-slate-800 rounded-xl p-4 text-white flex flex-col justify-between shadow-lg">
+                    <!-- Top: Logo -->
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center space-x-2">
+                        <img src="/assets/images/logo.png" alt="SPNBDigital" class="w-6 h-6 object-contain">
+                        <span class="text-xs font-bold">SPNBDigital</span>
+                      </div>
+                      <div class="flex items-center space-x-1">
+                        <div class="w-6 h-4 rounded-sm bg-gradient-to-br from-yellow-400 to-yellow-600"></div>
+                      </div>
+                    </div>
+                    
+                    <!-- Center: Google Review -->
+                    <div class="text-center py-2">
+                      <div class="flex justify-center mb-1">
+                        <svg class="w-8 h-8" viewBox="0 0 48 48">
+                          <path d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" fill="#EA4335"></path>
+                          <path d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" fill="#4285F4"></path>
+                          <path d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" fill="#FBBC05"></path>
+                          <path d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" fill="#34A853"></path>
+                        </svg>
+                      </div>
+                      <div class="text-[10px] text-slate-400 uppercase tracking-wider">Google Review</div>
+                      <div class="flex justify-center space-x-0.5 mt-1">
+                        <span class="text-amber-400 text-sm">★★★★★</span>
+                      </div>
+                    </div>
+                    
+                    <!-- Bottom: Card Info -->
+                    <div class="flex items-end justify-between">
+                      <div>
+                        <div class="text-[9px] text-slate-500 uppercase tracking-wider">ID Kartu</div>
+                        <div class="text-sm font-bold font-mono" id="previewCardId">JC-XXXXXX</div>
+                      </div>
+                      <div class="text-right">
+                        <div class="text-[9px] text-slate-500 uppercase tracking-wider">Toko</div>
+                        <div class="text-xs font-medium truncate max-w-[100px]" id="previewStoreName">-</div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- Status Badge -->
+                  <div class="absolute -top-2 -right-2">
+                    <span id="previewStatus" class="inline-flex px-2.5 py-1 text-[10px] font-bold rounded-full bg-amber-50 text-amber-600 border border-amber-200 shadow-sm">
+                      Belum Aktif
+                    </span>
+                  </div>
+                </div>
+                
+                <!-- Card Details -->
+                <div class="mt-4 space-y-2">
+                  <div class="flex items-center justify-between py-2 border-b border-slate-100">
+                    <span class="text-xs text-slate-500">Token</span>
+                    <code class="text-xs bg-slate-100 px-2 py-0.5 rounded font-mono text-slate-700" id="previewToken">-</code>
+                  </div>
+                  <div class="flex items-center justify-between py-2 border-b border-slate-100">
+                    <span class="text-xs text-slate-500">URL Redirect</span>
+                    <span class="text-xs text-slate-700 truncate max-w-[140px]" id="previewUrl">-</span>
+                  </div>
+                  <div class="flex items-center justify-between py-2">
+                    <span class="text-xs text-slate-500">Status</span>
+                    <span class="text-xs font-semibold text-amber-600" id="previewStatusText">Belum Aktif</span>
+                  </div>
+                </div>
+                
+                <!-- Hint -->
+                <div class="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-100">
+                  <p class="text-xs text-blue-700">
+                    <span class="font-semibold">💡 Tips:</span> Setelah aktivasi, kartu akan langsung bisa digunakan untuk redirect ke Google Review.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Form Aktivasi -->
+          <div class="lg:col-span-2 order-2 lg:order-1">
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="px-4 sm:px-5 py-3 sm:py-4 border-b border-slate-100 bg-gradient-to-r from-blue-600 to-blue-700">
+                <h2 class="text-sm font-bold text-white">Form Aktivasi Kartu</h2>
+                <p class="text-xs text-blue-100 mt-0.5">Hubungkan kartu dengan toko dan URL Google Review</p>
+              </div>
+              
+              <form id="activationForm" class="p-4 sm:p-5 space-y-5">
+                
+                <!-- Cari Kartu -->
+                <div>
+                  <label for="cardSearch" class="block text-sm font-semibold text-slate-700 mb-2">
+                    ID Kartu <span class="text-red-500">*</span>
+                  </label>
+                  <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <rect height="14" rx="2" width="20" x="2" y="5"></rect>
+                        <line x1="2" x2="22" y1="10" y2="10"></line>
+                      </svg>
+                    </div>
+                    <input 
+                      type="text" 
+                      id="cardSearch"
+                      placeholder="Masukkan atau cari ID kartu (contoh: JC-000001)"
+                      class="w-full pl-11 pr-4 py-3 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 placeholder-slate-400 transition"
+                      autocomplete="off"
+                    >
+                    <!-- Dropdown hasil pencarian -->
+                    <div id="cardSearchResults" class="absolute z-20 mt-1 w-full bg-white rounded-xl border border-slate-200 shadow-xl hidden max-h-60 overflow-auto">
+                      <!-- Results will be rendered here -->
+                    </div>
+                  </div>
+                  <div id="selectedCard" class="mt-3 hidden">
+                    <!-- Selected card info will appear here -->
+                  </div>
+                </div>
+                
+                <!-- Pilih Toko -->
+                <div>
+                  <label for="storeSelect" class="block text-sm font-semibold text-slate-700 mb-2">
+                    Toko <span class="text-red-500">*</span>
+                  </label>
+                  <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                      </svg>
+                    </div>
+                    <select 
+                      id="storeSelect"
+                      class="w-full pl-11 pr-10 py-3 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition appearance-none cursor-pointer"
+                    >
+                      <option value="">-- Pilih Toko --</option>
+                    </select>
+                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                      <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                      </svg>
+                    </div>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-2">
+                    Belum ada toko? <a href="/app/toko.html" class="text-blue-600 font-semibold hover:underline">Tambah toko baru</a>
+                  </p>
+                </div>
+                
+                <!-- URL Google Review -->
+                <div>
+                  <label for="googleReviewUrl" class="block text-sm font-semibold text-slate-700 mb-2">
+                    URL Google Review <span class="text-red-500">*</span>
+                  </label>
+                  <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                      </svg>
+                    </div>
+                    <input 
+                      type="url" 
+                      id="googleReviewUrl"
+                      placeholder="https://g.page/r/xxxxx/review"
+                      class="w-full pl-11 pr-12 py-3 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 placeholder-slate-400 transition"
+                    >
+                    <button 
+                      type="button"
+                      id="testUrlBtn"
+                      class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-blue-600 transition"
+                      title="Test URL"
+                    >
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <line x1="10" x2="21" y1="14" y2="3"></line>
+                      </svg>
+                    </button>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-2">
+                    Masukkan URL langsung ke halaman review Google bisnis Anda
+                  </p>
+                </div>
+                
+                <!-- Catatan (opsional) -->
+                <div>
+                  <label for="notes" class="block text-sm font-semibold text-slate-700 mb-2">
+                    Catatan <span class="text-slate-400 font-normal">(opsional)</span>
+                  </label>
+                  <textarea 
+                    id="notes"
+                    rows="2"
+                    placeholder="Catatan tambahan untuk kartu ini..."
+                    class="w-full px-4 py-3 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 placeholder-slate-400 transition resize-none"
+                  ></textarea>
+                </div>
+                
+                <!-- Buttons -->
+                <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                  <button 
+                    type="button"
+                    id="resetBtn"
+                    class="px-5 py-2.5 text-sm font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition"
+                  >
+                    Reset
+                  </button>
+                  <button 
+                    type="submit"
+                    id="submitBtn"
+                    disabled
+                    class="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 disabled:from-slate-300 disabled:to-slate-300 disabled:cursor-not-allowed text-white rounded-xl text-sm font-bold shadow-lg shadow-blue-500/25 disabled:shadow-none transition flex items-center justify-center space-x-2"
+                  >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <span>Aktivasi Kartu</span>
+                  </button>
+                </div>
+                
+              </form>
+            </div>
+          </div>
+          
+        </div>
+        
+      </main>
+      
+    </div>
+    
+  </div>
+  
+  <!-- Scripts -->
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/utils.js"></script>
+  <script src="/assets/js/data.js"></script>
+  <script src="/assets/js/components.js"></script>
+  <script src="/assets/js/app.js"></script>
+  
+  <script>
+    // State
+    let selectedCard = null;
+    let selectedStore = null;
+    let stores = [];
+    let searchTimeout = null;
+    
+    // Page initialization
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Check auth
+      const isLoggedIn = await Auth.checkAuth();
+      if (!isLoggedIn) return;
+      
+      // Render layout
+      App.renderLayout('aktivasi', 'Aktivasi Kartu', 'Hubungkan kartu dengan toko');
+      
+      // Load stores
+      await loadStores();
+      
+      // Setup event listeners
+      setupEventListeners();
+      
+      // Check URL params for pre-selected card
+      const params = new URLSearchParams(window.location.search);
+      const cardId = params.get('id');
+      if (cardId) {
+        document.getElementById('cardSearch').value = cardId;
+        searchCard(cardId);
+      }
+    });
+    
+    // Setup event listeners
+    function setupEventListeners() {
+      // Card search input
+      const cardSearchInput = document.getElementById('cardSearch');
+      cardSearchInput.addEventListener('input', (e) => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => searchCard(e.target.value), 300);
+      });
+      
+      // Store select
+      document.getElementById('storeSelect').addEventListener('change', handleStoreChange);
+      
+      // URL input
+      document.getElementById('googleReviewUrl').addEventListener('input', () => {
+        updatePreview();
+        validateForm();
+      });
+      
+      // Test URL button
+      document.getElementById('testUrlBtn').addEventListener('click', testUrl);
+      
+      // Reset button
+      document.getElementById('resetBtn').addEventListener('click', resetForm);
+      
+      // Form submit
+      document.getElementById('activationForm').addEventListener('submit', handleSubmit);
+      
+      // Close search results when clicking outside
+      document.addEventListener('click', (e) => {
+        const searchContainer = document.getElementById('cardSearch').parentElement;
+        if (!searchContainer.contains(e.target)) {
+          document.getElementById('cardSearchResults').classList.add('hidden');
+        }
+      });
+    }
+    
+    // Load stores from API
+    async function loadStores() {
+      try {
+        const response = await API.stores.list();
+        if (response.success) {
+          stores = response.data.stores || [];
+          const select = document.getElementById('storeSelect');
+          
+          stores.forEach(store => {
+            const option = document.createElement('option');
+            option.value = store.id;
+            option.textContent = store.name;
+            option.dataset.url = store.google_review_url || '';
+            select.appendChild(option);
+          });
+        }
+      } catch (error) {
+        console.error('Error loading stores:', error);
+      }
+    }
+    
+    // Search card
+    async function searchCard(query) {
+      const resultsContainer = document.getElementById('cardSearchResults');
+      
+      if (!query || query.length < 2) {
+        resultsContainer.classList.add('hidden');
+        return;
+      }
+      
+      try {
+        // Search for inactive cards only
+        const response = await API.cards.list({ search: query, status: 'UNACTIVATED', limit: 5 });
+        
+        if (!response.success || !response.data.cards || response.data.cards.length === 0) {
+          resultsContainer.innerHTML = `
+            <div class="p-4 text-sm text-slate-500 text-center">
+              <svg class="w-8 h-8 mx-auto mb-2 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+              Tidak ada kartu ditemukan atau kartu sudah aktif
+            </div>
+          `;
+          resultsContainer.classList.remove('hidden');
+          return;
+        }
+        
+        const cards = response.data.cards;
+        resultsContainer.innerHTML = cards.map(card => `
+          <button 
+            type="button"
+            data-card-id="${card.card_id}"
+            data-card='${JSON.stringify(card)}'
+            class="card-result w-full px-4 py-3 text-left hover:bg-blue-50 flex items-center justify-between border-b border-slate-100 last:border-0 transition"
+          >
+            <div>
+              <div class="text-sm font-bold text-blue-600">${card.card_id}</div>
+              <div class="text-xs text-slate-500">Token: ${card.public_token}</div>
+            </div>
+            <span class="inline-flex px-2 py-1 text-[10px] font-bold rounded-full bg-amber-50 text-amber-600 border border-amber-200">
+              Belum Aktif
+            </span>
+          </button>
+        `).join('');
+        
+        // Add click handlers
+        resultsContainer.querySelectorAll('.card-result').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const card = JSON.parse(btn.dataset.card);
+            selectCard(card);
+          });
+        });
+        
+        resultsContainer.classList.remove('hidden');
+      } catch (error) {
+        console.error('Error searching cards:', error);
+        resultsContainer.innerHTML = `
+          <div class="p-4 text-sm text-red-500 text-center">
+            Gagal mencari kartu
+          </div>
+        `;
+        resultsContainer.classList.remove('hidden');
+      }
+    }
+    
+    // Select a card
+    function selectCard(card) {
+      selectedCard = card;
+      
+      // Hide search results
+      document.getElementById('cardSearchResults').classList.add('hidden');
+      
+      // Update input
+      document.getElementById('cardSearch').value = card.card_id;
+      
+      // Show selected card info
+      const selectedDiv = document.getElementById('selectedCard');
+      selectedDiv.innerHTML = `
+        <div class="flex items-center justify-between p-3 bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl border border-blue-200">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 text-white flex items-center justify-center shadow-lg shadow-blue-500/30">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect height="14" rx="2" width="20" x="2" y="5"></rect>
+                <line x1="2" x2="22" y1="10" y2="10"></line>
+              </svg>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-slate-900">${card.card_id}</div>
+              <div class="text-xs text-slate-500">Token: ${card.public_token}</div>
+            </div>
+          </div>
+          <button type="button" id="clearCardBtn" class="text-slate-400 hover:text-red-500 p-1.5 hover:bg-white rounded-lg transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <line x1="18" x2="6" y1="6" y2="18"></line>
+              <line x1="6" x2="18" y1="6" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      `;
+      selectedDiv.classList.remove('hidden');
+      
+      // Add clear button handler
+      document.getElementById('clearCardBtn').addEventListener('click', clearSelectedCard);
+      
+      // Update preview
+      updatePreview();
+      validateForm();
+    }
+    
+    // Clear selected card
+    function clearSelectedCard() {
+      selectedCard = null;
+      document.getElementById('cardSearch').value = '';
+      document.getElementById('selectedCard').classList.add('hidden');
+      updatePreview();
+      validateForm();
+    }
+    
+    // Handle store change
+    function handleStoreChange() {
+      const select = document.getElementById('storeSelect');
+      const storeId = select.value;
+      
+      if (storeId) {
+        selectedStore = stores.find(s => s.id == storeId);
+        
+        // Auto-fill Google Review URL if store has one
+        if (selectedStore && selectedStore.google_review_url) {
+          document.getElementById('googleReviewUrl').value = selectedStore.google_review_url;
+        }
+      } else {
+        selectedStore = null;
+      }
+      
+      updatePreview();
+      validateForm();
+    }
+    
+    // Update preview card
+    function updatePreview() {
+      const cardId = selectedCard ? selectedCard.card_id : 'JC-XXXXXX';
+      const token = selectedCard ? selectedCard.public_token : '-';
+      const storeName = selectedStore ? selectedStore.name : '-';
+      const url = document.getElementById('googleReviewUrl').value || '-';
+      
+      document.getElementById('previewCardId').textContent = cardId;
+      document.getElementById('previewToken').textContent = token;
+      document.getElementById('previewStoreName').textContent = storeName;
+      document.getElementById('previewUrl').textContent = url !== '-' ? url.substring(0, 25) + '...' : '-';
+      
+      // Update status badge if all required fields are filled
+      const isReady = selectedCard && selectedStore && document.getElementById('googleReviewUrl').value;
+      if (isReady) {
+        document.getElementById('previewStatus').className = 'inline-flex px-2.5 py-1 text-[10px] font-bold rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 shadow-sm';
+        document.getElementById('previewStatus').textContent = 'Siap Aktivasi';
+        document.getElementById('previewStatusText').className = 'text-xs font-semibold text-emerald-600';
+        document.getElementById('previewStatusText').textContent = 'Siap Aktivasi';
+      } else {
+        document.getElementById('previewStatus').className = 'inline-flex px-2.5 py-1 text-[10px] font-bold rounded-full bg-amber-50 text-amber-600 border border-amber-200 shadow-sm';
+        document.getElementById('previewStatus').textContent = 'Belum Aktif';
+        document.getElementById('previewStatusText').className = 'text-xs font-semibold text-amber-600';
+        document.getElementById('previewStatusText').textContent = 'Belum Aktif';
+      }
+    }
+    
+    // Validate form
+    function validateForm() {
+      const urlInput = document.getElementById('googleReviewUrl');
+      const submitBtn = document.getElementById('submitBtn');
+      
+      const isValid = selectedCard && selectedStore && urlInput.value.trim() && isValidUrl(urlInput.value);
+      submitBtn.disabled = !isValid;
+    }
+    
+    // Check if URL is valid
+    function isValidUrl(string) {
+      try {
+        new URL(string);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+    
+    // Test URL in new tab
+    function testUrl() {
+      const url = document.getElementById('googleReviewUrl').value.trim();
+      if (url && isValidUrl(url)) {
+        window.open(url, '_blank');
+      } else {
+        Components.showToast('Masukkan URL yang valid terlebih dahulu', 'warning');
+      }
+    }
+    
+    // Handle form submission
+    function handleSubmit(event) {
+      event.preventDefault();
+      
+      if (!selectedCard || !selectedStore) {
+        Components.showToast('Pilih kartu dan toko terlebih dahulu', 'error');
+        return;
+      }
+      
+      const googleReviewUrl = document.getElementById('googleReviewUrl').value.trim();
+      
+      if (!googleReviewUrl || !isValidUrl(googleReviewUrl)) {
+        Components.showToast('Masukkan URL Google Review yang valid', 'error');
+        return;
+      }
+      
+      // Confirm activation
+      Components.showConfirm({
+        title: 'Konfirmasi Aktivasi',
+        message: `Apakah Anda yakin ingin mengaktivasi kartu <strong>${selectedCard.card_id}</strong> untuk toko <strong>${selectedStore.name}</strong>?`,
+        confirmText: 'Ya, Aktivasi',
+        cancelText: 'Batal',
+        type: 'info',
+        onConfirm: () => performActivation(googleReviewUrl)
+      });
+    }
+    
+    // Perform the activation
+    async function performActivation(googleReviewUrl) {
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `
+        <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        <span>Memproses...</span>
+      `;
+      
+      try {
+        // TODO: Call activation API when available
+        // For now simulate success
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        Components.showToast(`Kartu ${selectedCard.card_id} berhasil diaktivasi!`, 'success');
+        
+        // Redirect to card list after 1.5 seconds
+        setTimeout(() => {
+          window.location.href = '/app/kartu.html';
+        }, 1500);
+      } catch (error) {
+        Components.showToast('Gagal mengaktivasi kartu: ' + error.message, 'error');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span>Aktivasi Kartu</span>
+        `;
+      }
+    }
+    
+    // Reset form
+    function resetForm() {
+      clearSelectedCard();
+      document.getElementById('storeSelect').value = '';
+      document.getElementById('googleReviewUrl').value = '';
+      document.getElementById('notes').value = '';
+      selectedStore = null;
+      updatePreview();
+      validateForm();
+    }
+  </script>
+  
+</body>
+</html>

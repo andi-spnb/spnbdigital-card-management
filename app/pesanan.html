@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pesanan - SPNBDigital</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#F0F7FF',
+              100: '#E0EFFF',
+              500: '#0878F9',
+              600: '#0062D6',
+              700: '#004FB8',
+              800: '#0B2038',
+              900: '#082A52',
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body class="bg-[#EBF1F9]">
+  
+  <div class="admin-layout">
+    
+    <!-- Sidebar Container -->
+    <div id="sidebarContainer"></div>
+    
+    <!-- Main Content -->
+    <div class="main-content" id="mainWrapper">
+      
+      <!-- Header Container -->
+      <div id="headerContainer"></div>
+      
+      <!-- Page Content -->
+      <main class="p-4 sm:p-6" id="mainContent">
+        
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-6">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+            <p class="text-xs text-slate-500 mb-1">Total Pesanan</p>
+            <p class="text-2xl font-extrabold text-slate-900" id="statTotal">-</p>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+            <p class="text-xs text-slate-500 mb-1">Menunggu</p>
+            <p class="text-2xl font-extrabold text-amber-600" id="statPending">-</p>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+            <p class="text-xs text-slate-500 mb-1">Selesai</p>
+            <p class="text-2xl font-extrabold text-emerald-600" id="statCompleted">-</p>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+            <p class="text-xs text-slate-500 mb-1">Total Pendapatan</p>
+            <p class="text-xl font-extrabold text-blue-600" id="statRevenue">-</p>
+          </div>
+        </div>
+        
+        <!-- Action Bar -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 sm:p-4 mb-4 sm:mb-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            
+            <!-- Search & Filter -->
+            <div class="flex flex-col sm:flex-row gap-2 flex-1">
+              <div class="relative flex-1 sm:max-w-xs">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" x2="16.65" y1="21" y2="16.65"></line>
+                </svg>
+                <input 
+                  type="text" 
+                  id="searchInput"
+                  placeholder="Cari pesanan..."
+                  class="w-full pl-9 pr-4 py-2 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                  onkeyup="handleSearch()"
+                >
+              </div>
+              
+              <select 
+                id="statusFilter"
+                class="px-3 py-2 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                onchange="handleFilter()"
+              >
+                <option value="">Semua Status</option>
+                <option value="pending">Menunggu</option>
+                <option value="processing">Diproses</option>
+                <option value="shipped">Dikirim</option>
+                <option value="completed">Selesai</option>
+                <option value="cancelled">Dibatalkan</option>
+              </select>
+            </div>
+            
+            <!-- Add Button -->
+            <button 
+              onclick="showCreateModal()"
+              class="inline-flex items-center justify-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-bold shadow-sm transition space-x-2"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <line x1="12" x2="12" y1="5" y2="19"></line>
+                <line x1="5" x2="19" y1="12" y2="12"></line>
+              </svg>
+              <span>Pesanan Baru</span>
+            </button>
+          </div>
+        </div>
+        
+        <!-- Orders Container -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 sm:px-5 py-3 sm:py-4 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900">Daftar Pesanan</h2>
+            <span class="text-xs text-slate-500" id="orderCount">0 pesanan</span>
+          </div>
+          
+          <!-- Desktop Table -->
+          <div class="hidden sm:block overflow-x-auto" id="tableContainer">
+            <!-- Table will be rendered here -->
+          </div>
+          
+          <!-- Mobile Card View -->
+          <div class="sm:hidden" id="mobileOrdersContainer">
+            <!-- Mobile cards will be rendered here -->
+          </div>
+          
+          <!-- Pagination -->
+          <div class="px-4 sm:px-5 py-3 sm:py-4 border-t border-slate-200" id="paginationContainer">
+            <!-- Pagination will be rendered here -->
+          </div>
+        </div>
+        
+      </main>
+      
+    </div>
+    
+  </div>
+  
+  <!-- Create Order Modal -->
+  <div id="createOrderModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeCreateModal()"></div>
+    <div class="absolute inset-4 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-lg bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Pesanan Baru</h3>
+        <button onclick="closeCreateModal()" class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" x2="6" y1="6" y2="18"></line>
+            <line x1="6" x2="18" y1="6" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="createOrderForm" class="flex-1 overflow-auto p-5 space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Pelanggan <span class="text-red-500">*</span></label>
+          <input type="text" id="customerName" required class="w-full px-4 py-2.5 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">WhatsApp <span class="text-red-500">*</span></label>
+          <input type="tel" id="customerWhatsapp" required class="w-full px-4 py-2.5 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" placeholder="08xxxxxxxxxx">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Email</label>
+          <input type="email" id="customerEmail" class="w-full px-4 py-2.5 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Jumlah Kartu <span class="text-red-500">*</span></label>
+            <input type="number" id="quantity" required min="1" value="1" class="w-full px-4 py-2.5 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" onchange="calculateTotal()">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Harga Satuan <span class="text-red-500">*</span></label>
+            <input type="number" id="unitPrice" required min="0" value="50000" class="w-full px-4 py-2.5 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" onchange="calculateTotal()">
+          </div>
+        </div>
+        <div class="bg-blue-50 rounded-lg p-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm text-slate-600">Total</span>
+            <span class="text-lg font-bold text-blue-600" id="totalPrice">Rp 50.000</span>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Alamat Pengiriman</label>
+          <textarea id="shippingAddress" rows="2" class="w-full px-4 py-2.5 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Catatan</label>
+          <textarea id="notes" rows="2" class="w-full px-4 py-2.5 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"></textarea>
+        </div>
+      </form>
+      <div class="px-5 py-4 border-t border-slate-100 flex items-center justify-end space-x-2">
+        <button type="button" onclick="closeCreateModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-lg">Batal</button>
+        <button type="button" onclick="submitCreateOrder()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-lg">Simpan Pesanan</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Order Detail Modal -->
+  <div id="orderDetailModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeDetailModal()"></div>
+    <div class="absolute inset-4 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-2xl bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900" id="detailOrderNumber">-</h3>
+          <p class="text-xs text-slate-500" id="detailOrderDate">-</p>
+        </div>
+        <button onclick="closeDetailModal()" class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" x2="6" y1="6" y2="18"></line>
+            <line x1="6" x2="18" y1="6" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="flex-1 overflow-auto p-5" id="detailContent">
+        <!-- Content will be rendered here -->
+      </div>
+      <div class="px-5 py-4 border-t border-slate-100 flex items-center justify-between">
+        <div id="detailStatusBadge"></div>
+        <div class="flex items-center space-x-2" id="detailActions">
+          <!-- Actions will be rendered here -->
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Scripts -->
+  <script src="../assets/js/utils.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/components.js"></script>
+  <script src="../assets/js/app.js"></script>
+  
+  <script>
+    // State
+    let currentPage = 1;
+    let itemsPerPage = 10;
+    let ordersData = [];
+    let totalOrders = 0;
+    let selectedOrder = null;
+    
+    // Page initialization
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Check auth
+      const isLoggedIn = await Auth.checkAuth();
+      if (!isLoggedIn) return;
+      
+      // Render layout
+      App.renderLayout('pesanan', 'Pesanan', 'Kelola pesanan kartu');
+      
+      // Show skeleton loading first
+      showSkeletonLoading();
+      
+      // Load data
+      await Promise.all([
+        loadStats(),
+        loadOrders()
+      ]);
+    });
+    
+    // Show skeleton loading
+    function showSkeletonLoading() {
+      document.getElementById('tableContainer').innerHTML = Components.renderSkeletonTable(5, 7);
+      document.getElementById('mobileOrdersContainer').innerHTML = Components.renderSkeletonMobileCards(5);
+    }
+    
+    // Load stats
+    async function loadStats() {
+      try {
+        const response = await API.orders.getStats();
+        if (response.success) {
+          document.getElementById('statTotal').textContent = response.data.orders.total;
+          document.getElementById('statPending').textContent = response.data.orders.pending;
+          document.getElementById('statCompleted').textContent = response.data.orders.completed;
+          document.getElementById('statRevenue').textContent = formatCurrency(response.data.revenue.total);
+        }
+      } catch (error) {
+        console.error('Error loading stats:', error);
+      }
+    }
+    
+    // Load orders
+    async function loadOrders() {
+      try {
+        const search = document.getElementById('searchInput').value;
+        const status = document.getElementById('statusFilter').value;
+        
+        const params = {
+          page: currentPage,
+          limit: itemsPerPage
+        };
+        
+        if (search) params.search = search;
+        if (status) params.status = status;
+        
+        const response = await API.orders.list(params);
+        
+        if (response.success) {
+          ordersData = response.data.orders;
+          totalOrders = response.data.pagination.total;
+          document.getElementById('orderCount').textContent = `${totalOrders} pesanan`;
+          renderTable();
+          renderPagination(response.data.pagination);
+        }
+      } catch (error) {
+        console.error('Error loading orders:', error);
+        Components.showToast('Gagal memuat data pesanan', 'error');
+      }
+    }
+    
+    // Handle search
+    let searchTimeout;
+    function handleSearch() {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        currentPage = 1;
+        loadOrders();
+      }, 300);
+    }
+    
+    // Handle filter
+    function handleFilter() {
+      currentPage = 1;
+      loadOrders();
+    }
+    
+    // Handle page change
+    function handlePageChange(page) {
+      currentPage = page;
+      showSkeletonLoading();
+      loadOrders();
+    }
+    
+    // Render table
+    function renderTable() {
+      const container = document.getElementById('tableContainer');
+      const mobileContainer = document.getElementById('mobileOrdersContainer');
+      
+      if (ordersData.length === 0) {
+        const emptyHtml = `
+          <div class="p-8 text-center">
+            <svg class="w-12 h-12 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"></path>
+            </svg>
+            <p class="text-slate-500">Belum ada pesanan</p>
+            <button onclick="showCreateModal()" class="mt-3 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold">
+              Buat Pesanan Pertama
+            </button>
+          </div>
+        `;
+        container.innerHTML = emptyHtml;
+        mobileContainer.innerHTML = emptyHtml;
+        return;
+      }
+      
+      // Desktop Table
+      const rows = ordersData.map((order, index) => {
+        const rowNum = (currentPage - 1) * itemsPerPage + index + 1;
+        const statusBadge = getStatusBadge(order.status);
+        const paymentBadge = getPaymentBadge(order.payment_status);
+        
+        return `
+          <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50">
+            <td class="py-3 px-4 text-sm text-slate-500 font-medium">${rowNum}</td>
+            <td class="py-3 px-4">
+              <span class="text-sm font-bold text-blue-600">${order.order_number}</span>
+            </td>
+            <td class="py-3 px-4">
+              <div>
+                <p class="text-sm font-semibold text-slate-900">${order.customer_name}</p>
+                <p class="text-xs text-slate-500">${order.customer_whatsapp}</p>
+              </div>
+            </td>
+            <td class="py-3 px-4 text-center">
+              <span class="text-sm font-bold text-slate-700">${order.quantity}</span>
+            </td>
+            <td class="py-3 px-4 text-sm font-semibold text-slate-900">${formatCurrency(order.total_price)}</td>
+            <td class="py-3 px-4">${statusBadge}</td>
+            <td class="py-3 px-4">${paymentBadge}</td>
+            <td class="py-3 px-4 text-sm text-slate-500">${formatDate(order.created_at)}</td>
+            <td class="py-3 px-4">
+              <button 
+                onclick="viewOrder(${order.id})"
+                class="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
+                title="Lihat Detail"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      
+      container.innerHTML = `
+        <table class="w-full">
+          <thead class="bg-slate-50 border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-4 text-left text-xs font-semibold text-slate-500 uppercase w-12">No</th>
+              <th class="py-3 px-4 text-left text-xs font-semibold text-slate-500 uppercase">No. Pesanan</th>
+              <th class="py-3 px-4 text-left text-xs font-semibold text-slate-500 uppercase">Pelanggan</th>
+              <th class="py-3 px-4 text-center text-xs font-semibold text-slate-500 uppercase w-16">Qty</th>
+              <th class="py-3 px-4 text-left text-xs font-semibold text-slate-500 uppercase w-28">Total</th>
+              <th class="py-3 px-4 text-left text-xs font-semibold text-slate-500 uppercase w-24">Status</th>
+              <th class="py-3 px-4 text-left text-xs font-semibold text-slate-500 uppercase w-24">Bayar</th>
+              <th class="py-3 px-4 text-left text-xs font-semibold text-slate-500 uppercase w-28">Tanggal</th>
+              <th class="py-3 px-4 w-12"></th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+      
+      // Mobile Card View
+      const mobileCards = ordersData.map((order) => {
+        const statusBadge = getStatusBadge(order.status);
+        
+        return `
+          <div class="p-4 border-b border-slate-100 last:border-0" onclick="viewOrder(${order.id})">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-bold text-blue-600">${order.order_number}</span>
+              ${statusBadge}
+            </div>
+            <p class="text-sm font-semibold text-slate-900">${order.customer_name}</p>
+            <p class="text-xs text-slate-500 mb-2">${order.customer_whatsapp}</p>
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-slate-500">${order.quantity} kartu</span>
+              <span class="font-bold text-slate-900">${formatCurrency(order.total_price)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+      
+      mobileContainer.innerHTML = mobileCards;
+    }
+    
+    // Render pagination
+    function renderPagination(pagination) {
+      const container = document.getElementById('paginationContainer');
+      const { total, page, limit, totalPages } = pagination;
+      
+      if (totalPages <= 1) {
+        container.innerHTML = `<div class="text-xs sm:text-sm text-slate-500 text-center">${total} pesanan</div>`;
+        return;
+      }
+      
+      const start = (page - 1) * limit + 1;
+      const end = Math.min(page * limit, total);
+      
+      let pages = [];
+      if (totalPages <= 5) {
+        pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+      } else {
+        if (page <= 2) pages = [1, 2, '...', totalPages];
+        else if (page >= totalPages - 1) pages = [1, '...', totalPages - 1, totalPages];
+        else pages = [1, '...', page, '...', totalPages];
+      }
+      
+      const pagesHtml = pages.map(p => {
+        if (p === '...') return `<span class="px-2 text-slate-400">...</span>`;
+        return `<button class="w-8 h-8 rounded-lg text-sm font-semibold transition ${p === page ? 'bg-blue-600 text-white' : 'border border-slate-200 text-slate-600 hover:bg-slate-50'}" onclick="handlePageChange(${p})" ${p === page ? 'disabled' : ''}>${p}</button>`;
+      }).join('');
+      
+      container.innerHTML = `
+        <div class="flex items-center justify-between">
+          <div class="text-xs sm:text-sm text-slate-500">${start}-${end} dari ${total}</div>
+          <div class="flex items-center space-x-1">
+            <button class="w-8 h-8 rounded-lg border border-slate-200 text-slate-400 hover:bg-slate-50 flex items-center justify-center disabled:opacity-50" onclick="handlePageChange(${page - 1})" ${page === 1 ? 'disabled' : ''}>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            ${pagesHtml}
+            <button class="w-8 h-8 rounded-lg border border-slate-200 text-slate-400 hover:bg-slate-50 flex items-center justify-center disabled:opacity-50" onclick="handlePageChange(${page + 1})" ${page === totalPages ? 'disabled' : ''}>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+    
+    // View order detail
+    async function viewOrder(orderId) {
+      try {
+        Components.showLoading('Memuat detail pesanan...');
+        
+        const response = await API.orders.get(orderId);
+        if (!response.success) throw new Error('Gagal memuat pesanan');
+        
+        selectedOrder = response.data.order;
+        Components.hideLoading();
+        
+        renderOrderDetail();
+        document.getElementById('orderDetailModal').classList.remove('hidden');
+        
+      } catch (error) {
+        Components.hideLoading();
+        Components.showToast(error.message || 'Gagal memuat detail', 'error');
+      }
+    }
+    
+    // Render order detail
+    function renderOrderDetail() {
+      const order = selectedOrder;
+      
+      document.getElementById('detailOrderNumber').textContent = order.order_number;
+      document.getElementById('detailOrderDate').textContent = `Dibuat: ${formatDateTime(order.created_at)}`;
+      document.getElementById('detailStatusBadge').innerHTML = getStatusBadge(order.status);
+      
+      // Content
+      document.getElementById('detailContent').innerHTML = `
+        <div class="grid grid-cols-2 gap-4 mb-6">
+          <div>
+            <p class="text-xs text-slate-500 mb-1">Pelanggan</p>
+            <p class="text-sm font-semibold text-slate-900">${order.customer_name}</p>
+            <p class="text-xs text-slate-500">${order.customer_whatsapp}</p>
+            ${order.customer_email ? `<p class="text-xs text-slate-500">${order.customer_email}</p>` : ''}
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 mb-1">Total</p>
+            <p class="text-lg font-bold text-blue-600">${formatCurrency(order.total_price)}</p>
+            <p class="text-xs text-slate-500">${order.quantity} x ${formatCurrency(order.unit_price)}</p>
+          </div>
+        </div>
+        
+        ${order.shipping_address ? `
+          <div class="mb-4">
+            <p class="text-xs text-slate-500 mb-1">Alamat Pengiriman</p>
+            <p class="text-sm text-slate-700">${order.shipping_address}</p>
+          </div>
+        ` : ''}
+        
+        ${order.notes ? `
+          <div class="mb-4">
+            <p class="text-xs text-slate-500 mb-1">Catatan</p>
+            <p class="text-sm text-slate-700">${order.notes}</p>
+          </div>
+        ` : ''}
+        
+        <div class="border-t border-slate-100 pt-4">
+          <p class="text-xs font-semibold text-slate-500 uppercase mb-3">Kartu Terhubung (${order.cards?.length || 0})</p>
+          ${order.cards && order.cards.length > 0 ? `
+            <div class="space-y-2 max-h-40 overflow-auto">
+              ${order.cards.map(card => `
+                <div class="flex items-center justify-between p-2 bg-slate-50 rounded-lg">
+                  <span class="text-sm font-mono text-slate-700">${card.card_id}</span>
+                  ${getCardStatusBadge(card)}
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <p class="text-sm text-slate-400">Belum ada kartu terhubung</p>
+          `}
+        </div>
+      `;
+      
+      // Actions based on status
+      let actionsHtml = '';
+      if (order.status === 'pending') {
+        actionsHtml = `
+          <button onclick="updateOrderStatus('paid')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg">Tandai Lunas</button>
+          <button onclick="updateOrderStatus('cancelled')" class="px-3 py-1.5 border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold rounded-lg">Batalkan</button>
+        `;
+      } else if (order.status === 'processing') {
+        actionsHtml = `
+          <button onclick="updateOrderStatus('shipped')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg">Tandai Dikirim</button>
+        `;
+      } else if (order.status === 'shipped') {
+        actionsHtml = `
+          <button onclick="updateOrderStatus('completed')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg">Tandai Selesai</button>
+        `;
+      }
+      document.getElementById('detailActions').innerHTML = actionsHtml;
+    }
+    
+    // Update order status
+    async function updateOrderStatus(status) {
+      if (!selectedOrder) return;
+      
+      try {
+        const response = await API.orders.updateStatus(selectedOrder.id, status);
+        if (response.success) {
+          Components.showToast(`Status diubah menjadi ${status}`, 'success');
+          closeDetailModal();
+          loadOrders();
+          loadStats();
+        }
+      } catch (error) {
+        Components.showToast(error.message || 'Gagal mengubah status', 'error');
+      }
+    }
+    
+    // Show create modal
+    function showCreateModal() {
+      document.getElementById('createOrderForm').reset();
+      document.getElementById('quantity').value = 1;
+      document.getElementById('unitPrice').value = 50000;
+      calculateTotal();
+      document.getElementById('createOrderModal').classList.remove('hidden');
+    }
+    
+    // Close create modal
+    function closeCreateModal() {
+      document.getElementById('createOrderModal').classList.add('hidden');
+    }
+    
+    // Close detail modal
+    function closeDetailModal() {
+      document.getElementById('orderDetailModal').classList.add('hidden');
+      selectedOrder = null;
+    }
+    
+    // Calculate total
+    function calculateTotal() {
+      const qty = parseInt(document.getElementById('quantity').value) || 0;
+      const price = parseInt(document.getElementById('unitPrice').value) || 0;
+      document.getElementById('totalPrice').textContent = formatCurrency(qty * price);
+    }
+    
+    // Submit create order
+    async function submitCreateOrder() {
+      const data = {
+        customer_name: document.getElementById('customerName').value.trim(),
+        customer_whatsapp: document.getElementById('customerWhatsapp').value.trim(),
+        customer_email: document.getElementById('customerEmail').value.trim() || null,
+        quantity: parseInt(document.getElementById('quantity').value),
+        unit_price: parseInt(document.getElementById('unitPrice').value),
+        shipping_address: document.getElementById('shippingAddress').value.trim() || null,
+        notes: document.getElementById('notes').value.trim() || null
+      };
+      
+      if (!data.customer_name || !data.customer_whatsapp || !data.quantity || !data.unit_price) {
+        Components.showToast('Lengkapi semua field wajib', 'error');
+        return;
+      }
+      
+      try {
+        const response = await API.orders.create(data);
+        if (response.success) {
+          Components.showToast('Pesanan berhasil dibuat', 'success');
+          closeCreateModal();
+          loadOrders();
+          loadStats();
+        }
+      } catch (error) {
+        Components.showToast(error.message || 'Gagal membuat pesanan', 'error');
+      }
+    }
+    
+    // Helper functions
+    function getStatusBadge(status) {
+      const badges = {
+        'pending': '<span class="inline-flex px-2 py-1 text-[10px] font-bold rounded-full bg-amber-50 text-amber-600 border border-amber-200">Menunggu</span>',
+        'processing': '<span class="inline-flex px-2 py-1 text-[10px] font-bold rounded-full bg-blue-50 text-blue-600 border border-blue-200">Diproses</span>',
+        'shipped': '<span class="inline-flex px-2 py-1 text-[10px] font-bold rounded-full bg-purple-50 text-purple-600 border border-purple-200">Dikirim</span>',
+        'completed': '<span class="inline-flex px-2 py-1 text-[10px] font-bold rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200">Selesai</span>',
+        'cancelled': '<span class="inline-flex px-2 py-1 text-[10px] font-bold rounded-full bg-red-50 text-red-600 border border-red-200">Dibatalkan</span>'
+      };
+      return badges[status] || badges['pending'];
+    }
+    
+    function getPaymentBadge(status) {
+      const badges = {
+        'unpaid': '<span class="inline-flex px-2 py-1 text-[10px] font-bold rounded-full bg-slate-100 text-slate-600">Belum</span>',
+        'paid': '<span class="inline-flex px-2 py-1 text-[10px] font-bold rounded-full bg-emerald-50 text-emerald-600">Lunas</span>',
+        'partial': '<span class="inline-flex px-2 py-1 text-[10px] font-bold rounded-full bg-amber-50 text-amber-600">Sebagian</span>',
+        'refunded': '<span class="inline-flex px-2 py-1 text-[10px] font-bold rounded-full bg-red-50 text-red-600">Refund</span>'
+      };
+      return badges[status] || badges['unpaid'];
+    }
+    
+    function getCardStatusBadge(card) {
+      if (card.access_status === 'DISABLED') {
+        return '<span class="text-[10px] text-red-500">Nonaktif</span>';
+      }
+      if (card.activation_status === 'ACTIVE') {
+        return '<span class="text-[10px] text-emerald-500">Aktif</span>';
+      }
+      return '<span class="text-[10px] text-amber-500">Belum Aktif</span>';
+    }
+    
+    function formatCurrency(value) {
+      return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(value || 0);
+    }
+    
+    function formatDate(dateStr) {
+      if (!dateStr) return '-';
+      return new Date(dateStr).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+    
+    function formatDateTime(dateStr) {
+      if (!dateStr) return '-';
+      return new Date(dateStr).toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+  </script>
+  
+</body>
+</html>

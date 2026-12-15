@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aktivasi Berhasil - SPNBDigital</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#F0F7FF',
+              100: '#E0EFFF',
+              500: '#0878F9',
+              600: '#0062D6',
+              700: '#004FB8',
+              800: '#0B2038',
+              900: '#082A52',
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    
+    .success-gradient {
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    }
+    
+    .checkmark {
+      animation: checkmark 0.5s ease-in-out forwards;
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+    }
+    
+    @keyframes checkmark {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.5s ease-out forwards;
+      opacity: 0;
+    }
+    
+    .fade-in-delay-1 { animation-delay: 0.3s; }
+    .fade-in-delay-2 { animation-delay: 0.5s; }
+    .fade-in-delay-3 { animation-delay: 0.7s; }
+    
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+      }
+    }
+    
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+      opacity: 0;
+      animation: confetti-fall 3s ease-out forwards;
+    }
+    
+    @keyframes confetti-fall {
+      0% {
+        opacity: 1;
+        transform: translateY(-100vh) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(100vh) rotate(720deg);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-emerald-50 to-blue-50 flex items-center justify-center p-4">
+  
+  <!-- Confetti Container -->
+  <div id="confettiContainer"></div>
+  
+  <!-- Main Container -->
+  <div class="w-full max-w-md">
+    
+    <!-- Success Card -->
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+      
+      <!-- Header -->
+      <div class="success-gradient p-8 text-center">
+        <div class="w-20 h-20 rounded-full bg-white/20 flex items-center justify-center mx-auto mb-4">
+          <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+            <path class="checkmark" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-extrabold text-white mb-2 fade-in fade-in-delay-1">Aktivasi Berhasil!</h1>
+        <p class="text-emerald-100 text-sm fade-in fade-in-delay-2">Kartu Anda sudah aktif dan siap digunakan</p>
+      </div>
+      
+      <!-- Content -->
+      <div class="p-6 space-y-5 fade-in fade-in-delay-3">
+        
+        <!-- Store Info -->
+        <div class="bg-slate-50 rounded-xl p-4">
+          <div class="flex items-center space-x-3 mb-3">
+            <div class="w-12 h-12 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500">Nama Toko</p>
+              <p class="text-sm font-bold text-slate-900" id="storeName">-</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-sm">
+            <div>
+              <p class="text-xs text-slate-500">ID Kartu</p>
+              <p class="font-semibold text-blue-600" id="cardId">-</p>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500">Status</p>
+              <span class="inline-flex px-2 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700">Aktif</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Management Link -->
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+          <div class="flex items-start space-x-3">
+            <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-amber-800 mb-1">Simpan Link Ini!</p>
+              <p class="text-xs text-amber-700 mb-2">
+                Gunakan link di bawah untuk mengelola toko Anda. Simpan baik-baik karena link ini tidak akan ditampilkan lagi.
+              </p>
+              <div class="bg-white rounded-lg p-2 border border-amber-200">
+                <p class="text-xs text-slate-500 mb-1">Link Portal Pemilik:</p>
+                <div class="flex items-center space-x-2">
+                  <input 
+                    type="text" 
+                    id="managementLink"
+                    readonly
+                    class="flex-1 text-xs bg-transparent border-none p-0 text-slate-700 focus:ring-0"
+                    value="-"
+                  >
+                  <button 
+                    onclick="copyManagementLink()"
+                    class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition"
+                    title="Salin Link"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <rect height="13" rx="2" width="13" x="9" y="9"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Google Review URL -->
+        <div>
+          <p class="text-xs text-slate-500 mb-2">URL Google Review Anda:</p>
+          <a 
+            id="googleReviewLink"
+            href="#"
+            target="_blank"
+            class="block text-sm text-blue-600 hover:underline break-all"
+          >-</a>
+        </div>
+        
+        <!-- Actions -->
+        <div class="space-y-3 pt-2">
+          <a 
+            id="testReviewBtn"
+            href="#"
+            target="_blank"
+            class="flex items-center justify-center w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold shadow-sm transition space-x-2"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 48 48">
+              <path d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" fill="#fff" fill-opacity="0.9"></path>
+              <path d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" fill="#fff"></path>
+              <path d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" fill="#fff" fill-opacity="0.8"></path>
+              <path d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" fill="#fff" fill-opacity="0.9"></path>
+            </svg>
+            <span>Coba Buka Google Review</span>
+          </a>
+          
+          <a 
+            id="portalBtn"
+            href="#"
+            class="flex items-center justify-center w-full py-3 border-2 border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700 rounded-xl text-sm font-bold transition space-x-2"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <span>Kelola Toko Saya</span>
+          </a>
+        </div>
+        
+      </div>
+      
+    </div>
+    
+    <!-- Footer -->
+    <div class="text-center mt-6">
+      <div class="flex items-center justify-center space-x-2 text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M12 2a7 7 0 1 0 7 7"></path>
+          <path d="M12 6a3 3 0 1 0 3 3"></path>
+        </svg>
+        <span class="text-sm font-semibold">SPNBDigital</span>
+      </div>
+      <p class="text-xs text-slate-400 mt-1">Google Review Card System</p>
+    </div>
+    
+  </div>
+  
+  <script>
+    // Get data from URL params or sessionStorage
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      
+      // Try to get data from sessionStorage first (set by aktivasi-publik.html)
+      const activationData = sessionStorage.getItem('spnb_activation_success');
+      
+      let data = null;
+      
+      if (activationData) {
+        data = JSON.parse(activationData);
+        // Clear after reading
+        sessionStorage.removeItem('spnb_activation_success');
+      } else {
+        // Fallback to URL params
+        data = {
+          storeName: params.get('store') || 'Toko Anda',
+          cardId: params.get('card') || '-',
+          managementToken: params.get('token') || '',
+          googleReviewUrl: params.get('url') || ''
+        };
+      }
+      
+      // Populate UI
+      document.getElementById('storeName').textContent = data.storeName || 'Toko Anda';
+      document.getElementById('cardId').textContent = data.cardId || '-';
+      
+      // Management link
+      const baseUrl = window.location.origin;
+      const managementUrl = data.managementToken 
+        ? `${baseUrl}/app/owner-portal.html?token=${data.managementToken}`
+        : '-';
+      document.getElementById('managementLink').value = managementUrl;
+      document.getElementById('portalBtn').href = managementUrl;
+      
+      // Google Review URL
+      const googleUrl = data.googleReviewUrl || '#';
+      document.getElementById('googleReviewLink').textContent = googleUrl;
+      document.getElementById('googleReviewLink').href = googleUrl;
+      document.getElementById('testReviewBtn').href = googleUrl;
+      
+      // Show confetti
+      createConfetti();
+    });
+    
+    // Copy management link
+    function copyManagementLink() {
+      const input = document.getElementById('managementLink');
+      input.select();
+      document.execCommand('copy');
+      
+      // Show feedback
+      showToast('Link berhasil disalin!');
+    }
+    
+    // Simple toast
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-lg z-50';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.remove();
+      }, 2000);
+    }
+    
+    // Create confetti effect
+    function createConfetti() {
+      const container = document.getElementById('confettiContainer');
+      const colors = ['#10B981', '#3B82F6', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
+      
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.animationDelay = Math.random() * 2 + 's';
+        confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+        container.appendChild(confetti);
+      }
+      
+      // Clean up after animation
+      setTimeout(() => {
+        container.innerHTML = '';
+      }, 5000);
+    }
+  </script>
+  
+</body>
+</html>

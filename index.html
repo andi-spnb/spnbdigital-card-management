@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SPNBDigital - Google Review Dashboard UI Kit</title>
+<!-- Tailwind CSS v3 with Forms & Container Queries -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration -->
+<script data-purpose="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#F0F7FF',
+              100: '#E0EFFF',
+              200: '#BAE0FF',
+              500: '#0878F9',
+              600: '#0062D6',
+              700: '#004FB8',
+              800: '#0B2038',
+              900: '#082A52',
+              950: '#051830',
+            },
+            surface: {
+              canvas: '#EDF3FB',
+              card: '#FFFFFF',
+              border: '#DBE7F4',
+              muted: '#627D98',
+              navySidebar: '#0B2038',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          boxShadow: {
+            'card-sm': '0 1px 3px 0 rgba(11, 32, 56, 0.05), 0 1px 2px 0 rgba(11, 32, 56, 0.03)',
+            'card-md': '0 4px 6px -1px rgba(11, 32, 56, 0.06), 0 2px 4px -1px rgba(11, 32, 56, 0.04)',
+            'board': '0 20px 40px -15px rgba(8, 42, 82, 0.12)',
+            'phone': '0 25px 50px -12px rgba(11, 32, 56, 0.35)',
+          }
+        }
+      }
+    };
+  </script>
+<!-- Typography and Custom Styles -->
+<style data-purpose="custom-typography">
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      background-color: #EBF1F9;
+      color: #102D55;
+      -webkit-font-smoothing: antialiased;
+    }
+    
+    .font-inter {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+<!-- Micro Component Styles -->
+<style data-purpose="ui-decorations">
+    .card-gradient-hero {
+      background: linear-gradient(135deg, #092c55 0%, #061e3b 100%);
+    }
+    .google-badge-border {
+      background: conic-gradient(from 180deg at 50% 50%, #4285F4 0deg, #EA4335 110deg, #FBBC05 210deg, #34A853 300deg, #4285F4 360deg);
+    }
+    .nfc-waves {
+      background: radial-gradient(circle, rgba(8,120,249,0.15) 0%, rgba(255,255,255,0) 70%);
+    }
+    /* Donut chart stroke math */
+    .donut-segment-1 { stroke-dasharray: 72 28; stroke-dashoffset: 25; }
+    .donut-segment-2 { stroke-dasharray: 20 80; stroke-dashoffset: 53; }
+    .donut-segment-3 { stroke-dasharray: 8 92; stroke-dashoffset: 33; }
+  </style>
+</head>
+<body class="p-3 md:p-6 lg:p-8 flex justify-center">
+<!-- BEGIN: ShowcaseMainWrapper -->
+<main class="w-full max-w-[1400px] bg-slate-100/60 rounded-3xl border border-slate-200/80 shadow-board overflow-hidden text-slate-800" data-purpose="presentation-board">
+<!-- BEGIN: TopRow (Hero Banner & Fitur Unggulan) -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-5 p-5 md:p-7 bg-[#EBF1F9]" data-purpose="top-showcase-row">
+<!-- Left Hero Banner: Aktivasi Kartu Google Review -->
+<article class="lg:col-span-5 rounded-2xl p-6 md:p-7 card-gradient-hero text-white flex flex-col justify-between shadow-lg relative overflow-hidden" data-purpose="hero-promotional-card">
+<!-- Background subtle glow -->
+<div class="absolute -top-24 -left-24 w-72 h-72 bg-blue-500/20 rounded-full blur-3xl pointer-events-none"></div>
+<div class="absolute -bottom-24 -right-24 w-72 h-72 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+<div>
+<!-- SPNBDigital Logo in Hero -->
+<div class="flex items-center space-x-2.5 mb-5">
+<svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="10"></circle>
+<path d="M12 2a7 7 0 1 0 7 7"></path>
+<path d="M12 6a3 3 0 1 0 3 3"></path>
+</svg>
+<span class="text-xl font-extrabold tracking-tight text-white">SPNBDigital</span>
+</div>
+<p class="text-xs uppercase tracking-wider text-blue-200/90 font-semibold mb-2">Solusi Digital untuk Meningkatkan Kepercayaan Pelanggan</p>
+<h1 class="text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight mb-3">
+            Aktivasi Kartu<br/>Google Review
+          </h1>
+<p class="text-xs md:text-sm text-slate-300 font-normal leading-relaxed max-w-sm mb-6">
+            Kelola kartu ulasan dengan mudah, cepat dan aman. Hubungkan bisnis Anda dengan lebih banyak pelanggan.
+          </p>
+<!-- Mockup of Physical Cards -->
+<div class="relative py-4 flex items-center justify-center my-2" data-purpose="physical-cards-mockup">
+<!-- Main Google Review Card -->
+<div class="w-64 sm:w-72 p-1.5 rounded-2xl google-badge-border shadow-2xl transform -rotate-3 transition hover:rotate-0 duration-300 z-10">
+<div class="bg-white rounded-xl p-4 text-center text-slate-800 flex flex-col items-center">
+<!-- Google G Logo -->
+<svg class="w-8 h-8 mb-1" viewbox="0 0 48 48">
+<path d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" fill="#EA4335"></path>
+<path d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" fill="#4285F4"></path>
+<path d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" fill="#FBBC05"></path>
+<path d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" fill="#34A853"></path>
+</svg>
+<div class="text-[11px] font-bold text-slate-700 leading-tight">Bantu Kami Dengan</div>
+<div class="text-sm font-extrabold text-slate-900 tracking-tight">Google Review</div>
+<!-- 5 Stars -->
+<div class="flex items-center space-x-1 my-1.5">
+<span class="text-amber-400 text-sm">★</span>
+<span class="text-amber-400 text-sm">★</span>
+<span class="text-amber-400 text-sm">★</span>
+<span class="text-amber-400 text-sm">★</span>
+<span class="text-amber-400 text-sm">★</span>
+</div>
+<!-- NFC & QR section -->
+<div class="w-full flex items-center justify-around mt-2 pt-2 border-t border-slate-100">
+<div class="flex flex-col items-center">
+<svg class="w-6 h-6 text-slate-600 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+<path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+</svg>
+<span class="text-[9px] font-semibold text-slate-500 uppercase tracking-wider">TAP NFC</span>
+</div>
+<div class="h-6 w-px bg-slate-200"></div>
+<!-- Mini QR code -->
+<div class="flex flex-col items-center">
+<div class="w-6 h-6 bg-slate-900 p-0.5 rounded flex flex-wrap gap-0.5">
+<div class="w-2 h-2 bg-white"></div>
+<div class="w-2 h-2 bg-slate-900"></div>
+<div class="w-2 h-2 bg-slate-900"></div>
+<div class="w-2 h-2 bg-white"></div>
+</div>
+<span class="text-[9px] font-semibold text-slate-500 uppercase tracking-wider mt-0.5">SCAN QR</span>
+</div>
+</div>
+<p class="text-[8px] text-slate-400 mt-2 font-medium">Terima kasih atas ulasan Anda</p>
+</div>
+</div>
+<!-- NFC Companion Tag -->
+<div class="absolute -right-2 -bottom-2 w-32 h-24 bg-white rounded-xl shadow-xl border border-slate-200 p-2 flex flex-col items-center justify-center transform rotate-6 z-20">
+<svg class="w-9 h-9 text-blue-600" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="M4 10a8 8 0 0 1 16 0"></path>
+<path d="M7 13a4 4 0 0 1 10 0"></path>
+<circle cx="12" cy="16" fill="currentColor" r="1.5"></circle>
+</svg>
+<span class="text-[10px] font-extrabold tracking-wider text-slate-700 mt-1">NFC</span>
+</div>
+</div>
+</div>
+<!-- 4 Key Specifications Footer -->
+<div class="grid grid-cols-4 gap-2 pt-4 border-t border-slate-700/60 mt-4 text-center">
+<div class="flex flex-col items-center">
+<div class="p-1.5 rounded-lg bg-blue-900/50 mb-1">
+<svg class="w-4 h-4 text-blue-300" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><rect height="7" width="7" x="3" y="3"></rect><rect height="7" width="7" x="14" y="3"></rect><rect height="7" width="7" x="14" y="14"></rect><rect height="7" width="7" x="3" y="14"></rect></svg>
+</div>
+<span class="text-[10px] font-bold text-white leading-tight">QR Code</span>
+<span class="text-[9px] text-slate-400">Unik per Kartu</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="p-1.5 rounded-lg bg-blue-900/50 mb-1">
+<svg class="w-4 h-4 text-blue-300" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M2 10a10 10 0 0 1 20 0"></path><path d="M5 13a6 6 0 0 1 14 0"></path><circle cx="12" cy="16" r="1"></circle></svg>
+</div>
+<span class="text-[10px] font-bold text-white leading-tight">NFC</span>
+<span class="text-[9px] text-slate-400">NTAG213</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="p-1.5 rounded-lg bg-blue-900/50 mb-1">
+<svg class="w-4 h-4 text-blue-300" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="3"></rect><path d="M3 9h18"></path><path d="M9 21V9"></path></svg>
+</div>
+<span class="text-[10px] font-bold text-white leading-tight">Dashboard</span>
+<span class="text-[9px] text-slate-400">Mudah Digunakan</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="p-1.5 rounded-lg bg-blue-900/50 mb-1">
+<svg class="w-4 h-4 text-blue-300" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+</div>
+<span class="text-[10px] font-bold text-white leading-tight">Keamanan</span>
+<span class="text-[9px] text-slate-400">Terjamin</span>
+</div>
+</div>
+</article>
+<!-- Right Panel: Fitur Unggulan Showcase -->
+<article class="lg:col-span-7 bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200/90 flex flex-col justify-between" data-purpose="features-overview-panel">
+<div>
+<!-- Header Bar with SPNBDigital brand & Admin Avatar -->
+<div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+<div class="flex items-center space-x-3">
+<button aria-label="Toggle Menu" class="text-slate-500 hover:text-slate-800">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</button>
+<div class="flex items-center space-x-1.5">
+<svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2.3" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="10"></circle><path d="M12 2a7 7 0 1 0 7 7"></path><path d="M12 6a3 3 0 1 0 3 3"></path>
+</svg>
+<span class="font-extrabold text-sm tracking-tight text-slate-900">SPNBDigital</span>
+</div>
+</div>
+<div class="flex items-center space-x-4">
+<button aria-label="Notifikasi" class="relative text-slate-400 hover:text-slate-600">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span class="w-1.5 h-1.5 bg-red-500 rounded-full absolute -top-0.5 right-0.5"></span>
+</button>
+<div class="flex items-center space-x-2 pl-2 border-l border-slate-200">
+<div class="w-7 h-7 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center">A</div>
+<div class="text-left text-[11px] leading-none">
+<div class="font-bold text-slate-800">Admin</div>
+<div class="text-[9px] text-slate-400">Administrator</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Section Headline -->
+<div class="mb-5">
+<h2 class="text-lg font-extrabold text-slate-900 tracking-tight">Fitur Unggulan</h2>
+<p class="text-xs text-slate-500 font-medium">Semua yang Anda butuhkan untuk mengelola kartu Google Review, dalam satu sistem.</p>
+</div>
+<!-- Features Grid (3 Columns) + Security Card on right -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-3.5">
+<!-- Left 3 Feature Columns -->
+<div class="md:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+<!-- 1. Login & Keamanan -->
+<div class="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80 hover:border-blue-400 transition">
+<div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center mb-2 shadow-sm">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24"><rect height="11" rx="2" width="18" x="3" y="11"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+</div>
+<h3 class="text-xs font-bold text-slate-800">Login &amp; Keamanan</h3>
+<p class="text-[10px] text-slate-500 mt-1 leading-snug">Akses hanya untuk admin terautentikasi, dengan sistem keamanan modern.</p>
+</div>
+<!-- 2. Manajemen Kartu -->
+<div class="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80 hover:border-blue-400 transition">
+<div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center mb-2 shadow-sm">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24"><rect height="14" rx="2" width="20" x="2" y="5"></rect><line x1="2" x2="22" y1="10" y2="10"></line></svg>
+</div>
+<h3 class="text-xs font-bold text-slate-800">Manajemen Kartu</h3>
+<p class="text-[10px] text-slate-500 mt-1 leading-snug">Lihat stok, status, dan pencarian kartu berdasarkan ID, toko, atau status.</p>
+</div>
+<!-- 3. Aktivasi Kartu -->
+<div class="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80 hover:border-blue-400 transition">
+<div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center mb-2 shadow-sm">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+</div>
+<h3 class="text-xs font-bold text-slate-800">Aktivasi Kartu</h3>
+<p class="text-[10px] text-slate-500 mt-1 leading-snug">Hubungkan kartu ke nama bisnis dan URL Google Review dengan mudah.</p>
+</div>
+<!-- 4. Generator QR -->
+<div class="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80 hover:border-blue-400 transition">
+<div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center mb-2 shadow-sm">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24"><rect height="7" width="7" x="3" y="3"></rect><rect height="7" width="7" x="14" y="3"></rect><rect height="7" width="7" x="14" y="14"></rect><rect height="7" width="7" x="3" y="14"></rect></svg>
+</div>
+<h3 class="text-xs font-bold text-slate-800">Generator QR</h3>
+<p class="text-[10px] text-slate-500 mt-1 leading-snug">Buat QR Code unik untuk keperluan produksi dan label kartu.</p>
+</div>
+<!-- 5. Manajemen Toko -->
+<div class="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80 hover:border-blue-400 transition">
+<div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center mb-2 shadow-sm">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+</div>
+<h3 class="text-xs font-bold text-slate-800">Manajemen Toko</h3>
+<p class="text-[10px] text-slate-500 mt-1 leading-snug">Simpan data toko dan URL ulasan Google.</p>
+</div>
+<!-- 6. Riwayat Aktivitas -->
+<div class="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80 hover:border-blue-400 transition">
+<div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center mb-2 shadow-sm">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+</div>
+<h3 class="text-xs font-bold text-slate-800">Riwayat Aktivitas</h3>
+<p class="text-[10px] text-slate-500 mt-1 leading-snug">Catat semua perubahan, aktivasi, dan penonaktifan.</p>
+</div>
+<!-- 7. Redirect Publik -->
+<div class="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80 hover:border-blue-400 transition">
+<div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center mb-2 shadow-sm">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" x2="21" y1="14" y2="3"></line></svg>
+</div>
+<h3 class="text-xs font-bold text-slate-800">Redirect Publik</h3>
+<p class="text-[10px] text-slate-500 mt-1 leading-snug">Halaman khusus untuk QR &amp; NFC yang mengarahkan pelanggan ke Google Review.</p>
+</div>
+<!-- 8. Impor & Ekspor -->
+<div class="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80 hover:border-blue-400 transition">
+<div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center mb-2 shadow-sm">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
+</div>
+<h3 class="text-xs font-bold text-slate-800">Impor &amp; Ekspor</h3>
+<p class="text-[10px] text-slate-500 mt-1 leading-snug">Import stok kartu via CSV dan ekspor data kartu.</p>
+</div>
+<!-- 9. Laporan & Statistik -->
+<div class="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80 hover:border-blue-400 transition">
+<div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center mb-2 shadow-sm">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24"><line x1="18" x2="18" y1="20" y2="10"></line><line x1="12" x2="12" y1="20" y2="4"></line><line x1="6" x2="6" y1="20" y2="14"></line></svg>
+</div>
+<h3 class="text-xs font-bold text-slate-800">Laporan &amp; Statistik</h3>
+<p class="text-[10px] text-slate-500 mt-1 leading-snug">Pantau performa dan jumlah penggunaan kartu (opsional di versi lanjutan).</p>
+</div>
+</div>
+<!-- Right Column Feature Cards (Aman & Terpercaya + Multi User) -->
+<div class="flex flex-col gap-3">
+<!-- Security Badge Card -->
+<div class="flex-1 p-4 bg-gradient-to-b from-blue-50 to-blue-100/50 rounded-2xl border border-blue-200 flex flex-col items-center justify-center text-center">
+<div class="w-12 h-12 bg-blue-600 text-white rounded-2xl flex items-center justify-center shadow-md mb-2.5">
+<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+</div>
+<h4 class="text-xs font-extrabold text-slate-900">Aman &amp; Terpercaya</h4>
+<p class="text-[10px] text-slate-600 mt-1 leading-tight max-w-[150px]">Data Anda terlindungi dengan sistem keamanan berlapis.</p>
+<a class="inline-flex items-center space-x-1 text-[11px] font-bold text-blue-600 hover:text-blue-700 mt-3 group" href="#">
+<span>Pelajari lebih lanjut</span>
+<span class="group-hover:translate-x-0.5 transition-transform">→</span>
+</a>
+</div>
+<!-- 10. Multi-User (opsional) -->
+<div class="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80 flex items-start space-x-2.5">
+<div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex-shrink-0 flex items-center justify-center">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+</div>
+<div>
+<h4 class="text-xs font-bold text-slate-800 leading-tight">Multi-User <span class="text-[9px] font-normal text-slate-400">(opsional)</span></h4>
+<p class="text-[9px] text-slate-500 mt-0.5">Untuk tim admin dan staf.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</article>
+</section>
+<!-- END: TopRow -->
+<!-- BEGIN: SecondRow (Login, Dashboard, Daftar Kartu) -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-5 p-5 md:p-7 pt-2 bg-[#EBF1F9]" data-purpose="core-screens-row">
+<!-- Screen 1: Halaman Login -->
+<article class="flex flex-col" data-purpose="screen-preview-container">
+<div class="flex items-center space-x-2 mb-2 px-1">
+<span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+<h3 class="text-xs font-bold text-slate-800">Halaman Login</h3>
+</div>
+<div class="flex-1 bg-[#EEF4FB] rounded-2xl border border-slate-200 p-5 flex flex-col justify-between shadow-sm min-h-[380px]">
+<!-- Centered Login Card -->
+<div class="bg-white rounded-xl shadow-sm border border-slate-200/80 p-5 w-full max-w-xs mx-auto my-auto text-center">
+<!-- Brand -->
+<div class="flex items-center justify-center space-x-1.5 mb-3">
+<svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="10"></circle><path d="M12 2a7 7 0 1 0 7 7"></path><path d="M12 6a3 3 0 1 0 3 3"></path>
+</svg>
+<span class="font-extrabold text-sm tracking-tight text-slate-900">SPNBDigital</span>
+</div>
+<h4 class="text-xs font-bold text-slate-900">Masuk ke akun Anda</h4>
+<p class="text-[10px] text-slate-400 mb-3.5">Silakan login untuk melanjutkan</p>
+<!-- Form -->
+<form class="text-left space-y-2.5" onsubmit="event.preventDefault()">
+<div>
+<label class="block text-[9px] font-bold text-slate-700 mb-0.5">Username atau Email</label>
+<div class="relative">
+<svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+<input class="w-full pl-8 pr-2 py-1.5 text-[10px] rounded-lg border-slate-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 placeholder-slate-300" placeholder="Masukkan username atau email" type="text"/>
+</div>
+</div>
+<div>
+<label class="block text-[9px] font-bold text-slate-700 mb-0.5">Password</label>
+<div class="relative">
+<svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="18" x="3" y="11"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+<input class="w-full pl-8 pr-7 py-1.5 text-[10px] rounded-lg border-slate-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 placeholder-slate-300" placeholder="Masukkan password" type="password"/>
+<button aria-label="Toggle password visibility" class="absolute right-2 top-2 text-slate-400 hover:text-slate-600" type="button">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+</button>
+</div>
+</div>
+<div class="flex items-center justify-between text-[9px] pt-0.5">
+<label class="flex items-center space-x-1.5 text-slate-600">
+<input class="w-3 h-3 text-blue-600 rounded border-slate-300" type="checkbox"/>
+<span>Ingat saya</span>
+</label>
+<a class="text-blue-600 font-semibold hover:underline" href="#">Lupa password?</a>
+</div>
+<button class="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-sm transition">
+                Login
+              </button>
+</form>
+</div>
+<p class="text-[9px] text-center text-slate-400 mt-3 font-medium">© 2025 SPNBDigital. Semua hak dilindungi.</p>
+</div>
+</article>
+<!-- Screen 2: Dashboard Preview -->
+<article class="flex flex-col" data-purpose="screen-preview-container">
+<div class="flex items-center space-x-2 mb-2 px-1">
+<span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+<h3 class="text-xs font-bold text-slate-800">Dashboard</h3>
+</div>
+<div class="flex-1 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-row min-h-[380px]">
+<!-- Mini Navy Sidebar -->
+<aside class="w-24 bg-[#0B2038] text-white p-2.5 flex flex-col justify-between flex-shrink-0" data-purpose="mini-sidebar">
+<div class="space-y-3">
+<div class="flex items-center space-x-1 px-1">
+<svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a7 7 0 1 0 7 7"></path></svg>
+<span class="text-[9px] font-black tracking-tight text-white">SPNBDigital</span>
+</div>
+<nav class="space-y-0.5 text-[9px]">
+<a class="flex items-center space-x-1.5 px-2 py-1.5 rounded bg-blue-600 font-bold text-white" href="#">
+<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><rect height="7" width="7" x="3" y="3"></rect><rect height="7" width="7" x="14" y="3"></rect><rect height="7" width="7" x="14" y="14"></rect><rect height="7" width="7" x="3" y="14"></rect></svg>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center space-x-1.5 px-2 py-1.5 rounded text-slate-400 hover:text-white" href="#">
+<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><rect height="14" rx="2" width="20" x="2" y="5"></rect></svg>
+<span>Kartu</span>
+</a>
+<a class="flex items-center space-x-1.5 px-2 py-1.5 rounded text-slate-400 hover:text-white" href="#">
+<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+<span>Toko</span>
+</a>
+<a class="flex items-center space-x-1.5 px-2 py-1.5 rounded text-slate-400 hover:text-white" href="#">
+<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path></svg>
+<span>Aktivasi</span>
+</a>
+<a class="flex items-center space-x-1.5 px-2 py-1.5 rounded text-slate-400 hover:text-white" href="#">
+<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+<span>Riwayat</span>
+</a>
+<a class="flex items-center space-x-1.5 px-2 py-1.5 rounded text-slate-400 hover:text-white" href="#">
+<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><rect height="7" width="7" x="3" y="3"></rect></svg>
+<span>Generator QR</span>
+</a>
+<a class="flex items-center space-x-1.5 px-2 py-1.5 rounded text-slate-400 hover:text-white" href="#">
+<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+<span>Pengaturan</span>
+</a>
+</nav>
+</div>
+<a class="flex items-center space-x-1.5 px-2 py-1 text-[9px] text-slate-400 hover:text-white" href="#">
+<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line></svg>
+<span>Logout</span>
+</a>
+</aside>
+<!-- Main Content Dashboard -->
+<div class="flex-1 p-3 bg-slate-50 overflow-y-auto">
+<!-- Top bar -->
+<div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-200">
+<div>
+<h4 class="text-xs font-bold text-slate-900 leading-none">Dashboard</h4>
+<p class="text-[8px] text-slate-500 mt-0.5">Ringkasan aktivitas dan data kartu Anda.</p>
+</div>
+<div class="flex items-center space-x-1 bg-white px-2 py-0.5 rounded-full border border-slate-200 text-[8px] text-slate-700">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+<span>Admin</span>
+<span class="text-[7px]">▼</span>
+</div>
+</div>
+<!-- Stats 4 Cards -->
+<div class="grid grid-cols-4 gap-1.5 mb-3">
+<div class="bg-white p-2 rounded-lg border border-slate-200">
+<div class="text-[8px] text-slate-500 font-medium">Total Kartu</div>
+<div class="text-sm font-extrabold text-slate-900">250</div>
+<div class="text-[7px] text-emerald-600 font-bold">+12% dari bulan lalu</div>
+</div>
+<div class="bg-white p-2 rounded-lg border border-slate-200">
+<div class="text-[8px] text-slate-500 font-medium">Aktif</div>
+<div class="text-sm font-extrabold text-slate-900">180</div>
+<div class="text-[7px] text-emerald-600 font-bold">72% dari total</div>
+</div>
+<div class="bg-white p-2 rounded-lg border border-slate-200">
+<div class="text-[8px] text-slate-500 font-medium">Belum Aktif</div>
+<div class="text-sm font-extrabold text-slate-900">50</div>
+<div class="text-[7px] text-amber-500 font-bold">20% dari total</div>
+</div>
+<div class="bg-white p-2 rounded-lg border border-slate-200">
+<div class="text-[8px] text-slate-500 font-medium">Dinonaktifkan</div>
+<div class="text-sm font-extrabold text-slate-900">20</div>
+<div class="text-[7px] text-red-500 font-bold">8% dari total</div>
+</div>
+</div>
+<!-- 2 Columns: Table & Donut Chart -->
+<div class="grid grid-cols-12 gap-2">
+<!-- Aktivitas Terbaru Table -->
+<div class="col-span-8 bg-white p-2 rounded-lg border border-slate-200">
+<div class="text-[9px] font-bold text-slate-800 mb-1.5">Aktivitas Terbaru</div>
+<table class="w-full text-left text-[8px]">
+<thead class="text-slate-400 font-semibold border-b border-slate-100">
+<tr>
+<th class="pb-1">Waktu</th>
+<th class="pb-1">Kartu</th>
+<th class="pb-1">Toko</th>
+<th class="pb-1 text-right">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-50 text-slate-700">
+<tr>
+<td class="py-1 text-slate-400">12 Mei 2025 10:24</td>
+<td class="py-1 font-semibold">JC-000123</td>
+<td class="py-1">Toko Elektronik</td>
+<td class="py-1 text-right"><span class="px-1 py-0.2 rounded-full bg-emerald-50 text-emerald-600 font-bold text-[7px] border border-emerald-200">Aktif</span></td>
+</tr>
+<tr>
+<td class="py-1 text-slate-400">12 Mei 2025 09:17</td>
+<td class="py-1 font-semibold">JC-000122</td>
+<td class="py-1">Apotek Sehat</td>
+<td class="py-1 text-right"><span class="px-1 py-0.2 rounded-full bg-emerald-50 text-emerald-600 font-bold text-[7px] border border-emerald-200">Aktif</span></td>
+</tr>
+<tr>
+<td class="py-1 text-slate-400">11 Mei 2025 16:32</td>
+<td class="py-1 font-semibold">JC-000121</td>
+<td class="py-1">Cafe Murni</td>
+<td class="py-1 text-right"><span class="px-1 py-0.2 rounded-full bg-emerald-50 text-emerald-600 font-bold text-[7px] border border-emerald-200">Aktif</span></td>
+</tr>
+<tr>
+<td class="py-1 text-slate-400">11 Mei 2025 14:20</td>
+<td class="py-1 font-semibold">JC-000120</td>
+<td class="py-1">Bengkel Motor</td>
+<td class="py-1 text-right"><span class="px-1 py-0.2 rounded-full bg-amber-50 text-amber-600 font-bold text-[7px] border border-amber-200">Belum Aktif</span></td>
+</tr>
+<tr>
+<td class="py-1 text-slate-400">10 Mei 2025 11:08</td>
+<td class="py-1 font-semibold">JC-000119</td>
+<td class="py-1">Toko Buku</td>
+<td class="py-1 text-right"><span class="px-1 py-0.2 rounded-full bg-red-50 text-red-600 font-bold text-[7px] border border-red-200">Nonaktif</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Status Kartu Donut Chart -->
+<div class="col-span-4 bg-white p-2 rounded-lg border border-slate-200 flex flex-col justify-between items-center">
+<div class="text-[9px] font-bold text-slate-800 self-start">Status Kartu</div>
+<!-- SVG Donut Chart -->
+<div class="relative w-20 h-20 my-1 flex items-center justify-center">
+<svg class="w-full h-full transform -rotate-90" viewbox="0 0 36 36">
+<circle cx="18" cy="18" fill="transparent" r="14" stroke="#E2E8F0" stroke-width="4"></circle>
+<!-- Aktif (72%) -->
+<circle cx="18" cy="18" fill="transparent" r="14" stroke="#10B981" stroke-dasharray="72 28" stroke-dashoffset="0" stroke-width="4"></circle>
+<!-- Belum Aktif (20%) -->
+<circle cx="18" cy="18" fill="transparent" r="14" stroke="#F59E0B" stroke-dasharray="20 80" stroke-dashoffset="-72" stroke-width="4"></circle>
+<!-- Dinonaktifkan (8%) -->
+<circle cx="18" cy="18" fill="transparent" r="14" stroke="#EF4444" stroke-dasharray="8 92" stroke-dashoffset="-92" stroke-width="4"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-xs font-black text-slate-800 leading-tight">72%</span>
+<span class="text-[7px] text-slate-400 font-semibold leading-none">Aktif</span>
+</div>
+</div>
+<!-- Legend -->
+<div class="w-full space-y-1 text-[7px] pt-1 border-t border-slate-100">
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-1">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+<span class="text-slate-600">Aktif</span>
+</div>
+<span class="font-bold text-slate-800">180</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-1">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+<span class="text-slate-600">Belum Aktif</span>
+</div>
+<span class="font-bold text-slate-800">50</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-1">
+<span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+<span class="text-slate-600">Dinonaktifkan</span>
+</div>
+<span class="font-bold text-slate-800">20</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</article>
+<!-- Screen 3: Daftar Kartu - abbreviated for file size -->
+<article class="flex flex-col" data-purpose="screen-preview-container">
+<div class="flex items-center space-x-2 mb-2 px-1">
+<span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+<h3 class="text-xs font-bold text-slate-800">Daftar Kartu</h3>
+</div>
+<div class="flex-1 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex items-center justify-center min-h-[380px]">
+<p class="text-slate-400 text-sm">Preview Daftar Kartu</p>
+</div>
+</article>
+</section>
+<!-- END: SecondRow -->
+<!-- BEGIN: GlobalFooter -->
+<footer class="bg-[#082A52] text-white px-6 md:px-8 py-4 flex flex-col sm:flex-row items-center justify-between border-t border-slate-800 text-xs" data-purpose="global-footer">
+<div class="flex items-center space-x-3 mb-2 sm:mb-0">
+<div class="flex items-center space-x-1.5">
+<svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.3" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="10"></circle><path d="M12 2a7 7 0 1 0 7 7"></path><path d="M12 6a3 3 0 1 0 3 3"></path>
+</svg>
+<span class="text-sm font-extrabold tracking-tight">SPNBDigital</span>
+</div>
+<span class="text-slate-400 text-[11px] font-medium pl-3 border-l border-slate-700">by spnbdigital.id</span>
+</div>
+<!-- Legal Links -->
+<nav class="flex items-center space-x-6 text-[11px] text-slate-300 font-medium">
+<a class="hover:text-white flex items-center space-x-1" href="#">
+<svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" x2="8" y1="13" y2="13"></line><line x1="16" x2="8" y1="17" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+<span>Syarat &amp; Ketentuan</span>
+</a>
+<a class="hover:text-white" href="#">Privasi</a>
+<a class="hover:text-white" href="#">Bantuan</a>
+</nav>
+</footer>
+<!-- END: GlobalFooter -->
+</main>
+<!-- END: ShowcaseMainWrapper -->
+</body></html>

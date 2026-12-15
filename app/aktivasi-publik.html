@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aktivasi Kartu - SPNBDigital</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#F0F7FF',
+              100: '#E0EFFF',
+              500: '#0878F9',
+              600: '#0062D6',
+              700: '#004FB8',
+              800: '#0B2038',
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 to-slate-100">
+  
+  <div class="min-h-screen flex flex-col items-center justify-center p-4">
+    
+    <!-- Logo -->
+    <div class="flex items-center space-x-2 mb-6">
+      <img src="../assets/images/logo.png" alt="SPNBDigital" class="w-10 h-10 object-contain">
+      <span class="text-xl font-bold text-slate-800">SPNBDigital</span>
+    </div>
+    
+    <!-- Main Card -->
+    <div class="w-full max-w-lg bg-white rounded-2xl shadow-xl overflow-hidden">
+      
+      <!-- Header -->
+      <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-5 text-white">
+        <h1 class="text-xl font-bold">Aktivasi Kartu Google Review</h1>
+        <p class="text-blue-100 text-sm mt-1">Daftarkan toko Anda untuk mulai menerima ulasan</p>
+      </div>
+      
+      <!-- Loading State -->
+      <div id="loadingState" class="p-8 text-center">
+        <div class="animate-spin w-10 h-10 border-4 border-blue-200 border-t-blue-600 rounded-full mx-auto mb-4"></div>
+        <p class="text-slate-500">Memuat data kartu...</p>
+      </div>
+      
+      <!-- Error State -->
+      <div id="errorState" class="hidden p-8 text-center">
+        <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="15" x2="9" y1="9" y2="15"></line>
+            <line x1="9" x2="15" y1="9" y2="15"></line>
+          </svg>
+        </div>
+        <h2 class="text-lg font-bold text-slate-900 mb-2">Kartu Tidak Valid</h2>
+        <p id="errorMessage" class="text-slate-500 text-sm">Kartu tidak ditemukan atau sudah tidak aktif.</p>
+      </div>
+      
+      <!-- Already Active State -->
+      <div id="activeState" class="hidden p-8 text-center">
+        <div class="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+        </div>
+        <h2 class="text-lg font-bold text-slate-900 mb-2">Kartu Sudah Aktif</h2>
+        <p class="text-slate-500 text-sm mb-4">Kartu ini sudah terdaftar untuk toko:</p>
+        <p id="activeStoreName" class="text-lg font-bold text-blue-600">-</p>
+      </div>
+      
+      <!-- Activation Form -->
+      <div id="formState" class="hidden">
+        <form id="activationForm" onsubmit="handleActivation(event)" class="p-6 space-y-5">
+          
+          <!-- Card Info -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-slate-500">ID Kartu</span>
+              <span id="cardIdDisplay" class="text-sm font-bold text-slate-900">-</span>
+            </div>
+          </div>
+          
+          <!-- Claim Code -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Kode Aktivasi <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="text" 
+              id="claimCode"
+              required
+              maxlength="10"
+              class="w-full px-4 py-3 text-sm rounded-xl border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 uppercase tracking-widest text-center font-mono text-lg"
+              placeholder="XXXXXXXX"
+              oninput="this.value = this.value.toUpperCase()"
+            >
+            <p class="text-xs text-slate-500 mt-1">Masukkan kode 8 digit yang tertera di kartu</p>
+          </div>
+          
+          <hr class="border-slate-200">
+          
+          <!-- Store Name -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Nama Toko/Bisnis <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="text" 
+              id="storeName"
+              required
+              class="w-full px-4 py-3 text-sm rounded-xl border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+              placeholder="Contoh: Warung Makan Bahagia"
+            >
+          </div>
+          
+          <!-- Owner Name -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Nama Pemilik <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="text" 
+              id="ownerName"
+              required
+              class="w-full px-4 py-3 text-sm rounded-xl border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+              placeholder="Nama lengkap pemilik"
+            >
+          </div>
+          
+          <!-- WhatsApp -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Nomor WhatsApp <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="tel" 
+              id="whatsapp"
+              required
+              class="w-full px-4 py-3 text-sm rounded-xl border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+              placeholder="08xxxxxxxxxx"
+            >
+          </div>
+          
+          <!-- Google Review URL -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+              URL Google Review <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="url" 
+              id="googleReviewUrl"
+              required
+              class="w-full px-4 py-3 text-sm rounded-xl border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+              placeholder="https://g.page/..."
+            >
+            <p class="text-xs text-slate-500 mt-1">
+              <a href="https://support.google.com/business/answer/7035772" target="_blank" class="text-blue-600 hover:underline">
+                Cara mendapatkan link Google Review →
+              </a>
+            </p>
+          </div>
+          
+          <!-- Address (Optional) -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Alamat Toko <span class="text-slate-400">(Opsional)</span>
+            </label>
+            <textarea 
+              id="address"
+              rows="2"
+              class="w-full px-4 py-3 text-sm rounded-xl border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+              placeholder="Alamat lengkap toko"
+            ></textarea>
+          </div>
+          
+          <!-- Error Message -->
+          <div id="formError" class="hidden p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600">
+            <span id="formErrorText"></span>
+          </div>
+          
+          <!-- Submit Button -->
+          <button 
+            type="submit" 
+            id="submitBtn"
+            class="w-full py-3.5 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white rounded-xl text-sm font-bold shadow-lg shadow-blue-500/25 transition flex items-center justify-center space-x-2"
+          >
+            <span id="submitBtnText">Aktivasi Kartu</span>
+            <svg id="submitBtnSpinner" class="hidden w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+          </button>
+          
+        </form>
+      </div>
+      
+    </div>
+    
+    <!-- Footer -->
+    <p class="text-center text-xs text-slate-400 mt-6">
+      © 2026 SPNBDigital. Semua hak dilindungi.
+    </p>
+    
+  </div>
+  
+  <!-- Scripts -->
+  <script src="../assets/js/api.js"></script>
+  
+  <script>
+    let publicToken = '';
+    let cardId = '';
+    
+    // Initialize
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Get token from URL - support both path and query param
+      const params = new URLSearchParams(window.location.search);
+      publicToken = params.get('token') || params.get('t');
+      
+      // Fallback: check path
+      if (!publicToken) {
+        const pathParts = window.location.pathname.split('/');
+        const lastPart = pathParts[pathParts.length - 1];
+        if (/^[a-zA-Z0-9]{8,32}$/.test(lastPart)) {
+          publicToken = lastPart;
+        }
+      }
+      
+      if (!publicToken) {
+        showError('Token kartu tidak valid');
+        return;
+      }
+      
+      await loadCardInfo();
+    });
+    
+    // Load card info
+    async function loadCardInfo() {
+      try {
+        const response = await API.public.getCard(publicToken);
+        
+        if (!response.success) {
+          showError('Kartu tidak ditemukan');
+          return;
+        }
+        
+        const card = response.data.card;
+        cardId = card.card_id;
+        
+        if (!card.canActivate) {
+          if (card.activation_status === 'ACTIVE') {
+            showActiveState(card.store?.name || 'Toko');
+          } else {
+            showError('Kartu tidak dapat diaktivasi');
+          }
+          return;
+        }
+        
+        // Show form
+        document.getElementById('loadingState').classList.add('hidden');
+        document.getElementById('formState').classList.remove('hidden');
+        document.getElementById('cardIdDisplay').textContent = card.card_id;
+        
+      } catch (error) {
+        showError(error.message || 'Gagal memuat data kartu');
+      }
+    }
+    
+    // Show error state
+    function showError(message) {
+      document.getElementById('loadingState').classList.add('hidden');
+      document.getElementById('errorState').classList.remove('hidden');
+      document.getElementById('errorMessage').textContent = message;
+    }
+    
+    // Show active state
+    function showActiveState(storeName) {
+      document.getElementById('loadingState').classList.add('hidden');
+      document.getElementById('activeState').classList.remove('hidden');
+      document.getElementById('activeStoreName').textContent = storeName;
+    }
+    
+    // Handle activation
+    async function handleActivation(event) {
+      event.preventDefault();
+      
+      const claimCode = document.getElementById('claimCode').value.trim();
+      const storeName = document.getElementById('storeName').value.trim();
+      const ownerName = document.getElementById('ownerName').value.trim();
+      const whatsapp = document.getElementById('whatsapp').value.trim();
+      const googleReviewUrl = document.getElementById('googleReviewUrl').value.trim();
+      const address = document.getElementById('address').value.trim();
+      
+      // Hide previous error
+      document.getElementById('formError').classList.add('hidden');
+      
+      // Show loading
+      const btn = document.getElementById('submitBtn');
+      const btnText = document.getElementById('submitBtnText');
+      const btnSpinner = document.getElementById('submitBtnSpinner');
+      
+      btn.disabled = true;
+      btnText.textContent = 'Memproses...';
+      btnSpinner.classList.remove('hidden');
+      
+      try {
+        const response = await API.public.activate({
+          publicToken,
+          claimCode,
+          storeName,
+          ownerName,
+          whatsapp,
+          googleReviewUrl,
+          address
+        });
+        
+        if (response.success) {
+          // Save success data to sessionStorage for aktivasi-sukses.html
+          const successData = {
+            storeName: storeName,
+            cardId: cardId,
+            managementToken: response.data.managementToken,
+            googleReviewUrl: googleReviewUrl
+          };
+          sessionStorage.setItem('spnb_activation_success', JSON.stringify(successData));
+          
+          // Redirect to success page
+          window.location.href = 'aktivasi-sukses.html';
+        }
+      } catch (error) {
+        document.getElementById('formError').classList.remove('hidden');
+        document.getElementById('formErrorText').textContent = error.message || 'Aktivasi gagal';
+        
+        btn.disabled = false;
+        btnText.textContent = 'Aktivasi Kartu';
+        btnSpinner.classList.add('hidden');
+      }
+    }
+  </script>
+  
+</body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "cards": [
+    { "id": "JC-000123", "token": "a89f9h4mP", "status": "active", "storeId": "store-001", "storeName": "Toko Elektronik", "googleReviewUrl": "https://g.page/r/CdZgT1234567/review", "createdAt": "2025-05-01T08:00:00.000Z", "activatedAt": "2025-05-12T10:24:00.000Z" },
+    { "id": "JC-000122", "token": "b7q2m2Kf", "status": "active", "storeId": "store-002", "storeName": "Apotek Sehat", "googleReviewUrl": "https://g.page/r/CeXyZ9876543/review", "createdAt": "2025-05-01T08:00:00.000Z", "activatedAt": "2025-05-12T09:17:00.000Z" },
+    { "id": "JC-000121", "token": "c9ff6e4N2", "status": "active", "storeId": "store-003", "storeName": "Cafe Murni", "googleReviewUrl": "https://g.page/r/CaBcD1122334/review", "createdAt": "2025-05-01T08:00:00.000Z", "activatedAt": "2025-05-11T16:32:00.000Z" },
+    { "id": "JC-000120", "token": "d5Jk8Tq9", "status": "inactive", "storeId": null, "storeName": null, "googleReviewUrl": null, "createdAt": "2025-05-01T08:00:00.000Z", "activatedAt": null },
+    { "id": "JC-000119", "token": "e7X1p23L", "status": "disabled", "storeId": "store-005", "storeName": "Toko Buku", "googleReviewUrl": "https://g.page/r/CeFgH5566778/review", "createdAt": "2025-05-01T08:00:00.000Z", "activatedAt": "2025-05-08T11:08:00.000Z", "disabledAt": "2025-05-10T11:08:00.000Z" },
+    { "id": "JC-000118", "token": "f2Lm9Qw3", "status": "active", "storeId": "store-004", "storeName": "Bengkel Motor", "googleReviewUrl": "https://g.page/r/CgHiJ9988776/review", "createdAt": "2025-05-01T08:00:00.000Z", "activatedAt": "2025-05-09T14:20:00.000Z" },
+    { "id": "JC-000117", "token": "g8Np4Rs5", "status": "active", "storeId": "store-001", "storeName": "Toko Elektronik", "googleReviewUrl": "https://g.page/r/CdZgT1234567/review", "createdAt": "2025-05-01T08:00:00.000Z", "activatedAt": "2025-05-08T10:15:00.000Z" },
+    { "id": "JC-000116", "token": "h3Oq7Tu6", "status": "inactive", "storeId": null, "storeName": null, "googleReviewUrl": null, "createdAt": "2025-05-01T08:00:00.000Z", "activatedAt": null },
+    { "id": "JC-000115", "token": "i9Pr2Uv7", "status": "active", "storeId": "store-002", "storeName": "Apotek Sehat", "googleReviewUrl": "https://g.page/r/CeXyZ9876543/review", "createdAt": "2025-05-01T08:00:00.000Z", "activatedAt": "2025-05-07T09:30:00.000Z" },
+    { "id": "JC-000114", "token": "j4Qs8Vw1", "status": "active", "storeId": "store-003", "storeName": "Cafe Murni", "googleReviewUrl": "https://g.page/r/CaBcD1122334/review", "createdAt": "2025-05-01T08:00:00.000Z", "activatedAt": "2025-05-06T15:45:00.000Z" },
+    { "id": "JC-000113", "token": "k5Rt3Wx2", "status": "inactive", "storeId": null, "storeName": null, "googleReviewUrl": null, "createdAt": "2025-05-01T08:00:00.000Z", "activatedAt": null },
+    { "id": "JC-000112", "token": "l6Su9Xy8", "status": "active", "storeId": "store-004", "storeName": "Bengkel Motor", "googleReviewUrl": "https://g.page/r/CgHiJ9988776/review", "createdAt": "2025-05-01T08:00:00.000Z", "activatedAt": "2025-05-05T11:20:00.000Z" },
+    { "id": "JC-000111", "token": "m1Tv4Yz9", "status": "active", "storeId": "store-005", "storeName": "Toko Buku", "googleReviewUrl": "https://g.page/r/CeFgH5566778/review", "createdAt": "2025-05-01T08:00:00.000Z", "activatedAt": "2025-05-04T16:10:00.000Z" },
+    { "id": "JC-000110", "token": "n7Uw5Za0", "status": "inactive", "storeId": null, "storeName": null, "googleReviewUrl": null, "createdAt": "2025-05-01T08:00:00.000Z", "activatedAt": null },
+    { "id": "JC-000109", "token": "o2Vx6Ab1", "status": "active", "storeId": "store-001", "storeName": "Toko Elektronik", "googleReviewUrl": "https://g.page/r/CdZgT1234567/review", "createdAt": "2025-05-01T08:00:00.000Z", "activatedAt": "2025-05-03T10:05:00.000Z" },
+    { "id": "JC-000108", "token": "p8Wy1Bc2", "status": "active", "storeId": "store-002", "storeName": "Apotek Sehat", "googleReviewUrl": "https://g.page/r/CeXyZ9876543/review", "createdAt": "2025-05-01T08:00:00.000Z", "activatedAt": "2025-05-02T14:30:00.000Z" },
+    { "id": "JC-000107", "token": "q3Xz7Cd3", "status": "inactive", "storeId": null, "storeName": null, "googleReviewUrl": null, "createdAt": "2025-05-01T08:00:00.000Z", "activatedAt": null },
+    { "id": "JC-000106", "token": "r9Ya2De4", "status": "active", "storeId": "store-003", "storeName": "Cafe Murni", "googleReviewUrl": "https://g.page/r/CaBcD1122334/review", "createdAt": "2025-05-01T08:00:00.000Z", "activatedAt": "2025-05-01T09:15:00.000Z" },
+    { "id": "JC-000105", "token": "s4Zb8Ef5", "status": "disabled", "storeId": "store-004", "storeName": "Bengkel Motor", "googleReviewUrl": "https://g.page/r/CgHiJ9988776/review", "createdAt": "2025-04-28T08:00:00.000Z", "activatedAt": "2025-04-30T10:00:00.000Z", "disabledAt": "2025-05-08T14:00:00.000Z" },
+    { "id": "JC-000104", "token": "t5Ac3Fg6", "status": "active", "storeId": "store-005", "storeName": "Toko Buku", "googleReviewUrl": "https://g.page/r/CeFgH5566778/review", "createdAt": "2025-04-28T08:00:00.000Z", "activatedAt": "2025-04-29T11:30:00.000Z" },
+    { "id": "JC-000103", "token": "u0Bd9Gh7", "status": "inactive", "storeId": null, "storeName": null, "googleReviewUrl": null, "createdAt": "2025-04-28T08:00:00.000Z", "activatedAt": null },
+    { "id": "JC-000102", "token": "v6Ce4Hi8", "status": "active", "storeId": "store-001", "storeName": "Toko Elektronik", "googleReviewUrl": "https://g.page/r/CdZgT1234567/review", "createdAt": "2025-04-28T08:00:00.000Z", "activatedAt": "2025-04-28T15:45:00.000Z" },
+    { "id": "JC-000101", "token": "w1Df0Ij9", "status": "active", "storeId": "store-002", "storeName": "Apotek Sehat", "googleReviewUrl": "https://g.page/r/CeXyZ9876543/review", "createdAt": "2025-04-25T08:00:00.000Z", "activatedAt": "2025-04-26T09:20:00.000Z" },
+    { "id": "JC-000100", "token": "x7Eg5Jk0", "status": "inactive", "storeId": null, "storeName": null, "googleReviewUrl": null, "createdAt": "2025-04-25T08:00:00.000Z", "activatedAt": null }
+  ],
+  "stores": [
+    { "id": "store-001", "name": "Toko Elektronik", "googleReviewUrl": "https://g.page/r/CdZgT1234567/review", "status": "active", "cardCount": 4, "createdAt": "2025-04-20T10:00:00.000Z" },
+    { "id": "store-002", "name": "Apotek Sehat", "googleReviewUrl": "https://g.page/r/CeXyZ9876543/review", "status": "active", "cardCount": 4, "createdAt": "2025-04-21T10:00:00.000Z" },
+    { "id": "store-003", "name": "Cafe Murni", "googleReviewUrl": "https://g.page/r/CaBcD1122334/review", "status": "active", "cardCount": 3, "createdAt": "2025-04-22T10:00:00.000Z" },
+    { "id": "store-004", "name": "Bengkel Motor", "googleReviewUrl": "https://g.page/r/CgHiJ9988776/review", "status": "active", "cardCount": 2, "createdAt": "2025-04-23T10:00:00.000Z" },
+    { "id": "store-005", "name": "Toko Buku", "googleReviewUrl": "https://g.page/r/CeFgH5566778/review", "status": "active", "cardCount": 2, "createdAt": "2025-04-24T10:00:00.000Z" }
+  ],
+  "activities": [
+    { "id": "act-001", "type": "card_activated", "cardId": "JC-000123", "storeId": "store-001", "storeName": "Toko Elektronik", "userId": "admin", "description": "Kartu JC-000123 diaktivasi untuk Toko Elektronik", "timestamp": "2025-05-12T10:24:00.000Z" },
+    { "id": "act-002", "type": "card_activated", "cardId": "JC-000122", "storeId": "store-002", "storeName": "Apotek Sehat", "userId": "admin", "description": "Kartu JC-000122 diaktivasi untuk Apotek Sehat", "timestamp": "2025-05-12T09:17:00.000Z" },
+    { "id": "act-003", "type": "card_activated", "cardId": "JC-000121", "storeId": "store-003", "storeName": "Cafe Murni", "userId": "admin", "description": "Kartu JC-000121 diaktivasi untuk Cafe Murni", "timestamp": "2025-05-11T16:32:00.000Z" },
+    { "id": "act-004", "type": "card_disabled", "cardId": "JC-000119", "storeId": "store-005", "storeName": "Toko Buku", "userId": "admin", "description": "Kartu JC-000119 dinonaktifkan", "timestamp": "2025-05-10T11:08:00.000Z" },
+    { "id": "act-005", "type": "card_activated", "cardId": "JC-000118", "storeId": "store-004", "storeName": "Bengkel Motor", "userId": "admin", "description": "Kartu JC-000118 diaktivasi untuk Bengkel Motor", "timestamp": "2025-05-09T14:20:00.000Z" },
+    { "id": "act-006", "type": "card_disabled", "cardId": "JC-000105", "storeId": "store-004", "storeName": "Bengkel Motor", "userId": "admin", "description": "Kartu JC-000105 dinonaktifkan", "timestamp": "2025-05-08T14:00:00.000Z" },
+    { "id": "act-007", "type": "card_activated", "cardId": "JC-000117", "storeId": "store-001", "storeName": "Toko Elektronik", "userId": "admin", "description": "Kartu JC-000117 diaktivasi untuk Toko Elektronik", "timestamp": "2025-05-08T10:15:00.000Z" },
+    { "id": "act-008", "type": "card_activated", "cardId": "JC-000115", "storeId": "store-002", "storeName": "Apotek Sehat", "userId": "admin", "description": "Kartu JC-000115 diaktivasi untuk Apotek Sehat", "timestamp": "2025-05-07T09:30:00.000Z" },
+    { "id": "act-009", "type": "card_activated", "cardId": "JC-000114", "storeId": "store-003", "storeName": "Cafe Murni", "userId": "admin", "description": "Kartu JC-000114 diaktivasi untuk Cafe Murni", "timestamp": "2025-05-06T15:45:00.000Z" },
+    { "id": "act-010", "type": "store_created", "storeId": "store-005", "storeName": "Toko Buku", "userId": "admin", "description": "Toko baru ditambahkan: Toko Buku", "timestamp": "2025-04-24T10:00:00.000Z" }
+  ]
+}

@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manajemen Toko - SPNBDigital</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#F0F7FF',
+              100: '#E0EFFF',
+              500: '#0878F9',
+              600: '#0062D6',
+              700: '#004FB8',
+              800: '#0B2038',
+              900: '#082A52',
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body class="bg-[#EBF1F9]">
+  
+  <div class="admin-layout">
+    
+    <!-- Sidebar Container -->
+    <div id="sidebarContainer"></div>
+    
+    <!-- Main Content -->
+    <div class="main-content" id="mainWrapper">
+      
+      <!-- Header Container -->
+      <div id="headerContainer"></div>
+      
+      <!-- Page Content -->
+      <main class="p-4 sm:p-6" id="mainContent">
+        
+        <!-- Action Bar -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 sm:p-4 mb-4 sm:mb-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            
+            <!-- Search -->
+            <div class="relative flex-1">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" x2="16.65" y1="21" y2="16.65"></line>
+              </svg>
+              <input 
+                type="text" 
+                id="searchInput"
+                placeholder="Cari nama toko..."
+                class="w-full pl-9 sm:pl-10 pr-4 py-2 sm:py-2.5 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                onkeyup="handleSearch()"
+              >
+            </div>
+            
+            <!-- Info text -->
+            <p class="text-xs text-slate-500 hidden sm:block">
+              <svg class="w-4 h-4 inline-block mr-1 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" x2="12" y1="16" y2="12"></line>
+                <line x1="12" x2="12.01" y1="8" y2="8"></line>
+              </svg>
+              Toko otomatis terdaftar saat kartu diaktivasi
+            </p>
+          </div>
+        </div>
+        
+        <!-- Stores Container -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <!-- Desktop Table -->
+          <div class="hidden sm:block overflow-x-auto" id="tableContainer">
+            <!-- Table will be rendered here -->
+          </div>
+          
+          <!-- Mobile Card View -->
+          <div class="sm:hidden" id="mobileStoresContainer">
+            <!-- Mobile cards will be rendered here -->
+          </div>
+          
+          <!-- Pagination -->
+          <div class="px-4 sm:px-5 py-3 sm:py-4 border-t border-slate-200" id="paginationContainer">
+            <!-- Pagination will be rendered here -->
+          </div>
+        </div>
+        
+      </main>
+      
+    </div>
+    
+  </div>
+  
+  <!-- Scripts -->
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/utils.js"></script>
+  <script src="../assets/js/components.js"></script>
+  <script src="../assets/js/app.js"></script>
+  
+  <script>
+    // State
+    let currentPage = 1;
+    let itemsPerPage = 10;
+    let storesData = [];
+    let totalStores = 0;
+    
+    // Page initialization
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Check auth
+      const isLoggedIn = await Auth.checkAuth();
+      if (!isLoggedIn) return;
+      
+      // Render layout
+      App.renderLayout('toko', 'Toko', 'Kelola daftar toko dan URL Google Review');
+      
+      // Show skeleton loading first
+      showSkeletonLoading();
+      
+      // Load stores from API
+      await loadStores();
+    });
+    
+    // Show skeleton loading
+    function showSkeletonLoading() {
+      document.getElementById('tableContainer').innerHTML = Components.renderSkeletonTable(5, 6);
+      document.getElementById('mobileStoresContainer').innerHTML = Components.renderSkeletonMobileCards(5);
+      document.getElementById('paginationContainer').innerHTML = `
+        <div class="flex justify-center">
+          <div class="skeleton skeleton-text w-32"></div>
+        </div>
+      `;
+    }
+    
+    // Load stores from API
+    async function loadStores() {
+      try {
+        const search = document.getElementById('searchInput').value;
+        
+        const params = {
+          page: currentPage,
+          limit: itemsPerPage
+        };
+        
+        if (search) params.search = search;
+        
+        const response = await API.stores.list(params);
+        
+        if (response.success) {
+          storesData = response.data.stores;
+          totalStores = response.data.pagination.total;
+          renderTable();
+          renderPagination(response.data.pagination);
+        }
+      } catch (error) {
+        console.error('Error loading stores:', error);
+        Components.showToast('Gagal memuat data toko', 'error');
+      }
+    }
+    
+    // Handle search with debounce
+    let searchTimeout;
+    function handleSearch() {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        currentPage = 1;
+        loadStores();
+      }, 300);
+    }
+    
+    // Handle page change
+    function handlePageChange(page) {
+      currentPage = page;
+      showSkeletonLoading();
+      loadStores();
+    }
+    
+    // Render table
+    function renderTable() {
+      const container = document.getElementById('tableContainer');
+      const mobileContainer = document.getElementById('mobileStoresContainer');
+      
+      if (storesData.length === 0) {
+        const emptyHtml = `
+          <div class="p-8 text-center">
+            <svg class="w-12 h-12 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+            <p class="text-slate-500">Tidak ada toko ditemukan</p>
+            <p class="text-xs text-slate-400 mt-2">Toko akan muncul setelah kartu diaktivasi</p>
+          </div>
+        `;
+        container.innerHTML = emptyHtml;
+        mobileContainer.innerHTML = emptyHtml;
+        return;
+      }
+      
+      // Desktop Table
+      const rows = storesData.map((store, index) => {
+        const rowNum = (currentPage - 1) * itemsPerPage + index + 1;
+        
+        return `
+          <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50">
+            <td class="py-3 px-4 text-sm text-slate-500 font-medium">${rowNum}</td>
+            <td class="py-3 px-4">
+              <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                  </svg>
+                </div>
+                <div>
+                  <div class="text-sm font-bold text-slate-900">${store.name}</div>
+                  <div class="text-xs text-slate-500">${store.owner_name}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-4">
+              ${store.google_review_url 
+                ? `<a href="${store.google_review_url}" target="_blank" class="text-xs text-blue-600 hover:underline truncate block max-w-[200px]">${truncateUrl(store.google_review_url)}</a>`
+                : '<span class="text-xs text-slate-400">-</span>'
+              }
+            </td>
+            <td class="py-3 px-4 text-center">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-sm font-bold text-slate-700">
+                ${store.cardCount || 0}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-sm text-slate-500">${formatDateShort(store.created_at)}</td>
+            <td class="py-3 px-4">
+              <div class="flex items-center justify-end space-x-1">
+                <button 
+                  onclick="viewStore(${store.id})"
+                  class="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
+                  title="Lihat Detail"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+                <button 
+                  onclick="showEditModal(${store.id})"
+                  class="p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition"
+                  title="Edit"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      
+      container.innerHTML = `
+        <table class="w-full">
+          <thead class="bg-slate-50 border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-4 text-left text-xs font-semibold text-slate-500 uppercase w-12">No</th>
+              <th class="py-3 px-4 text-left text-xs font-semibold text-slate-500 uppercase">Nama Toko</th>
+              <th class="py-3 px-4 text-left text-xs font-semibold text-slate-500 uppercase">URL Google Review</th>
+              <th class="py-3 px-4 text-center text-xs font-semibold text-slate-500 uppercase w-24">Kartu</th>
+              <th class="py-3 px-4 text-left text-xs font-semibold text-slate-500 uppercase w-32">Tgl Dibuat</th>
+              <th class="py-3 px-4 text-right text-xs font-semibold text-slate-500 uppercase w-24">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows}
+          </tbody>
+        </table>
+      `;
+      
+      // Mobile Card View
+      const mobileCards = storesData.map((store) => {
+        return `
+          <div class="p-4 border-b border-slate-100 last:border-0">
+            <div class="flex items-start justify-between mb-3">
+              <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                  </svg>
+                </div>
+                <div>
+                  <div class="text-sm font-bold text-slate-900">${store.name}</div>
+                  <div class="text-xs text-slate-400">${store.owner_name}</div>
+                </div>
+              </div>
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-xs font-bold text-blue-700">
+                ${store.cardCount || 0}
+              </span>
+            </div>
+            <div class="space-y-2 text-sm mb-3">
+              <div class="flex justify-between items-start">
+                <span class="text-slate-500 text-xs">WhatsApp</span>
+                <span class="text-slate-700 text-xs">${store.whatsapp || '-'}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500 text-xs">Dibuat</span>
+                <span class="text-slate-700 text-xs">${formatDateShort(store.created_at)}</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-end space-x-2 pt-3 border-t border-slate-100">
+              <button 
+                onclick="viewStore(${store.id})"
+                class="px-3 py-1.5 text-xs font-semibold text-blue-600 bg-blue-50 rounded-lg"
+              >
+                Detail
+              </button>
+              <button 
+                onclick="showEditModal(${store.id})"
+                class="px-3 py-1.5 text-xs font-semibold text-emerald-600 bg-emerald-50 rounded-lg"
+              >
+                Edit
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      
+      mobileContainer.innerHTML = mobileCards;
+    }
+    
+    // Render pagination
+    function renderPagination(pagination) {
+      const container = document.getElementById('paginationContainer');
+      const { total, page, limit, totalPages } = pagination;
+      
+      if (totalPages <= 1) {
+        container.innerHTML = `
+          <div class="text-xs sm:text-sm text-slate-500 text-center sm:text-left">
+            Menampilkan ${total} toko
+          </div>
+        `;
+        return;
+      }
+      
+      const start = (page - 1) * limit + 1;
+      const end = Math.min(page * limit, total);
+      
+      let pages = [];
+      const maxVisible = window.innerWidth < 640 ? 3 : 5;
+      
+      if (totalPages <= maxVisible) {
+        pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+      } else {
+        if (page <= 2) {
+          pages = [1, 2, '...', totalPages];
+        } else if (page >= totalPages - 1) {
+          pages = [1, '...', totalPages - 1, totalPages];
+        } else {
+          pages = [1, '...', page, '...', totalPages];
+        }
+      }
+      
+      const pagesHtml = pages.map(p => {
+        if (p === '...') {
+          return `<span class="px-1 sm:px-2 text-slate-400">...</span>`;
+        }
+        return `
+          <button 
+            class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs sm:text-sm font-semibold transition ${
+              p === page 
+                ? 'bg-blue-600 text-white' 
+                : 'border border-slate-200 text-slate-600 hover:bg-slate-50'
+            }"
+            onclick="handlePageChange(${p})"
+            ${p === page ? 'disabled' : ''}
+          >
+            ${p}
+          </button>
+        `;
+      }).join('');
+      
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm text-slate-500 order-2 sm:order-1">
+            ${start}-${end} dari ${total}
+          </div>
+          <div class="flex items-center space-x-1 order-1 sm:order-2">
+            <button 
+              class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-slate-200 text-slate-400 hover:bg-slate-50 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+              onclick="handlePageChange(${page - 1})"
+              ${page === 1 ? 'disabled' : ''}
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            ${pagesHtml}
+            <button 
+              class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-slate-200 text-slate-400 hover:bg-slate-50 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+              onclick="handlePageChange(${page + 1})"
+              ${page === totalPages ? 'disabled' : ''}
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+    
+    // View store detail
+    async function viewStore(storeId) {
+      try {
+        const response = await API.stores.get(storeId);
+        if (!response.success) return;
+        
+        const store = response.data.store;
+        
+        const content = `
+          <div class="space-y-4">
+            <div class="flex items-center space-x-4">
+              <div class="w-16 h-16 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                  <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">${store.name}</h3>
+                <p class="text-sm text-slate-500">${store.owner_name}</p>
+              </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs text-slate-500 mb-1">WhatsApp</label>
+                <p class="text-sm text-slate-700">${store.whatsapp || '-'}</p>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 mb-1">Jumlah Kartu</label>
+                <p class="text-sm font-bold text-slate-900">${store.cardCount || 0}</p>
+              </div>
+            </div>
+            
+            <div>
+              <label class="block text-xs text-slate-500 mb-1">Alamat</label>
+              <p class="text-sm text-slate-700">${store.address || '-'}</p>
+            </div>
+            
+            <div>
+              <label class="block text-xs text-slate-500 mb-1">URL Google Review</label>
+              ${store.google_review_url 
+                ? `<a href="${store.google_review_url}" target="_blank" class="text-sm text-blue-600 hover:underline break-all">${store.google_review_url}</a>`
+                : '<p class="text-sm text-slate-400">-</p>'
+              }
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4 pt-4 border-t border-slate-100">
+              <div>
+                <label class="block text-xs text-slate-500 mb-1">Status Verifikasi</label>
+                ${store.is_verified 
+                  ? '<span class="inline-flex px-2 py-1 text-xs font-bold rounded-full bg-emerald-50 text-emerald-600">Terverifikasi</span>'
+                  : '<span class="inline-flex px-2 py-1 text-xs font-bold rounded-full bg-amber-50 text-amber-600">Belum Verifikasi</span>'
+                }
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 mb-1">Tanggal Dibuat</label>
+                <p class="text-sm text-slate-700">${formatDate(store.created_at)}</p>
+              </div>
+            </div>
+          </div>
+        `;
+        
+        Components.showModal({
+          id: 'storeDetailModal',
+          title: 'Detail Toko',
+          content,
+          size: 'md'
+        });
+      } catch (error) {
+        Components.showToast('Gagal memuat detail toko', 'error');
+      }
+    }
+    
+    // Show edit modal
+    async function showEditModal(storeId) {
+      try {
+        const response = await API.stores.get(storeId);
+        if (!response.success) return;
+        
+        const store = response.data.store;
+        
+        const content = `
+          <form id="storeForm" class="space-y-4">
+            <input type="hidden" id="editStoreId" value="${store.id}">
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Toko</label>
+              <input 
+                type="text" 
+                id="editStoreName"
+                value="${store.name}"
+                class="w-full px-4 py-2.5 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+              >
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">URL Google Review</label>
+              <input 
+                type="url" 
+                id="editGoogleUrl"
+                value="${store.google_review_url || ''}"
+                class="w-full px-4 py-2.5 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+              >
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Alamat</label>
+              <textarea 
+                id="editAddress"
+                rows="2"
+                class="w-full px-4 py-2.5 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+              >${store.address || ''}</textarea>
+            </div>
+            <div class="flex items-center space-x-2">
+              <input type="checkbox" id="editVerified" ${store.is_verified ? 'checked' : ''} class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+              <label for="editVerified" class="text-sm text-slate-700">URL Terverifikasi</label>
+            </div>
+          </form>
+        `;
+        
+        const footer = `
+          <button type="button" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-lg" onclick="Components.closeModal('editStoreModal')">
+            Batal
+          </button>
+          <button type="button" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-lg" onclick="saveStoreChanges()">
+            Simpan
+          </button>
+        `;
+        
+        Components.showModal({
+          id: 'editStoreModal',
+          title: 'Edit Toko',
+          content,
+          footer,
+          size: 'md'
+        });
+      } catch (error) {
+        Components.showToast('Gagal memuat data toko', 'error');
+      }
+    }
+    
+    // Save store changes
+    async function saveStoreChanges() {
+      const storeId = document.getElementById('editStoreId').value;
+      const name = document.getElementById('editStoreName').value.trim();
+      const google_review_url = document.getElementById('editGoogleUrl').value.trim();
+      const address = document.getElementById('editAddress').value.trim();
+      const is_verified = document.getElementById('editVerified').checked;
+      
+      if (!name) {
+        Components.showToast('Nama toko harus diisi', 'error');
+        return;
+      }
+      
+      try {
+        const response = await API.stores.update(storeId, {
+          name,
+          google_review_url,
+          address,
+          is_verified
+        });
+        
+        if (response.success) {
+          Components.closeModal('editStoreModal');
+          Components.showToast('Toko berhasil diperbarui', 'success');
+          loadStores();
+        }
+      } catch (error) {
+        Components.showToast(error.message || 'Gagal menyimpan perubahan', 'error');
+      }
+    }
+    
+    // Helper functions
+    function truncateUrl(url, maxLen = 40) {
+      if (!url) return '-';
+      if (url.length <= maxLen) return url;
+      return url.substring(0, maxLen) + '...';
+    }
+    
+    function formatDate(dateStr) {
+      if (!dateStr) return '-';
+      return new Date(dateStr).toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+      });
+    }
+    
+    function formatDateShort(dateStr) {
+      if (!dateStr) return '-';
+      return new Date(dateStr).toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+    }
+  </script>
+  
+</body>
+</html>

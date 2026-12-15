@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redirect ke Google Review - SPNBDigital</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#F0F7FF',
+              100: '#E0EFFF',
+              500: '#0878F9',
+              600: '#0062D6',
+              700: '#004FB8',
+              800: '#0B2038',
+              900: '#082A52',
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    
+    .google-gradient {
+      background: conic-gradient(from 180deg at 50% 50%, #4285F4 0deg, #EA4335 110deg, #FBBC05 210deg, #34A853 300deg, #4285F4 360deg);
+    }
+    
+    .pulse-ring {
+      animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    
+    @keyframes pulse-ring {
+      0% {
+        transform: scale(0.8);
+        opacity: 1;
+      }
+      80%, 100% {
+        transform: scale(1.4);
+        opacity: 0;
+      }
+    }
+    
+    .countdown-circle {
+      stroke-dasharray: 283;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1s linear;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 flex items-center justify-center p-4">
+  
+  <!-- Main Container -->
+  <div class="w-full max-w-md">
+    
+    <!-- Loading State -->
+    <div id="loadingState" class="text-center">
+      <div class="relative inline-flex items-center justify-center mb-6">
+        <div class="w-20 h-20 rounded-full google-gradient p-1">
+          <div class="w-full h-full rounded-full bg-white flex items-center justify-center">
+            <svg class="w-10 h-10 animate-spin text-blue-600" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <p class="text-slate-600">Memuat...</p>
+    </div>
+    
+    <!-- Redirect State -->
+    <div id="redirectState" class="hidden">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-8 text-center">
+        
+        <!-- Google Logo -->
+        <div class="flex justify-center mb-4">
+          <svg class="w-12 h-12" viewBox="0 0 48 48">
+            <path d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" fill="#EA4335"></path>
+            <path d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" fill="#4285F4"></path>
+            <path d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" fill="#FBBC05"></path>
+            <path d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" fill="#34A853"></path>
+          </svg>
+        </div>
+        
+        <!-- Store Info -->
+        <h1 class="text-xl font-bold text-slate-900 mb-1" id="storeName">Nama Toko</h1>
+        <p class="text-sm text-slate-500 mb-6">mengundang Anda untuk memberikan ulasan</p>
+        
+        <!-- Stars -->
+        <div class="flex justify-center space-x-1 mb-6">
+          <span class="text-amber-400 text-3xl">★</span>
+          <span class="text-amber-400 text-3xl">★</span>
+          <span class="text-amber-400 text-3xl">★</span>
+          <span class="text-amber-400 text-3xl">★</span>
+          <span class="text-amber-400 text-3xl">★</span>
+        </div>
+        
+        <!-- Countdown -->
+        <div class="relative inline-flex items-center justify-center mb-6">
+          <svg class="w-24 h-24 transform -rotate-90">
+            <circle cx="48" cy="48" r="45" fill="none" stroke="#E2E8F0" stroke-width="6"></circle>
+            <circle id="countdownCircle" cx="48" cy="48" r="45" fill="none" stroke="#0878F9" stroke-width="6" class="countdown-circle"></circle>
+          </svg>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <span id="countdownNumber" class="text-3xl font-extrabold text-slate-900">5</span>
+          </div>
+        </div>
+        
+        <p class="text-sm text-slate-600 mb-6">
+          Anda akan diarahkan ke halaman Google Review dalam <strong id="countdownText">5 detik</strong>
+        </p>
+        
+        <!-- Manual Button -->
+        <button 
+          onclick="redirectNow()"
+          class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold shadow-sm transition"
+        >
+          Buka Google Review Sekarang
+        </button>
+        
+        <!-- Card Info -->
+        <p class="text-xs text-slate-400 mt-4">
+          Kartu ID: <span id="cardId">-</span>
+        </p>
+        
+      </div>
+      
+      <!-- Footer -->
+      <div class="text-center mt-6">
+        <div class="flex items-center justify-center space-x-2 text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 2a7 7 0 1 0 7 7"></path>
+            <path d="M12 6a3 3 0 1 0 3 3"></path>
+          </svg>
+          <span class="text-sm font-semibold">SPNBDigital</span>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">Google Review Card System</p>
+      </div>
+    </div>
+    
+    <!-- Error State: Card Not Found -->
+    <div id="notFoundState" class="hidden">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-8 text-center">
+        <div class="w-16 h-16 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="15" x2="9" y1="9" y2="15"></line>
+            <line x1="9" x2="15" y1="9" y2="15"></line>
+          </svg>
+        </div>
+        <h1 class="text-xl font-bold text-slate-900 mb-2">Kartu Tidak Ditemukan</h1>
+        <p class="text-sm text-slate-500 mb-6">
+          Maaf, kartu yang Anda akses tidak ditemukan dalam sistem kami. Pastikan URL yang Anda gunakan sudah benar.
+        </p>
+        <a 
+          href="https://spnbdigital.id"
+          class="inline-flex items-center justify-center w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-bold transition"
+        >
+          Kunjungi SPNBDigital
+        </a>
+      </div>
+    </div>
+    
+    <!-- Error State: Card Disabled -->
+    <div id="disabledState" class="hidden">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-8 text-center">
+        <div class="w-16 h-16 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="4.93" x2="19.07" y1="4.93" y2="19.07"></line>
+          </svg>
+        </div>
+        <h1 class="text-xl font-bold text-slate-900 mb-2">Kartu Dinonaktifkan</h1>
+        <p class="text-sm text-slate-500 mb-6">
+          Maaf, kartu ini sudah tidak aktif dan tidak dapat digunakan untuk mengakses halaman Google Review.
+        </p>
+        <a 
+          href="https://spnbdigital.id"
+          class="inline-flex items-center justify-center w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-bold transition"
+        >
+          Kunjungi SPNBDigital
+        </a>
+      </div>
+    </div>
+    
+    <!-- Error State: Card Not Activated -->
+    <div id="inactiveState" class="hidden">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-8 text-center">
+        <div class="w-16 h-16 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" x2="12" y1="8" y2="12"></line>
+            <line x1="12" x2="12.01" y1="16" y2="16"></line>
+          </svg>
+        </div>
+        <h1 class="text-xl font-bold text-slate-900 mb-2">Kartu Belum Diaktivasi</h1>
+        <p class="text-sm text-slate-500 mb-6">
+          Kartu ini sudah terdaftar tetapi belum diaktivasi. Silakan hubungi administrator untuk mengaktifkan kartu.
+        </p>
+        <a 
+          href="https://spnbdigital.id"
+          class="inline-flex items-center justify-center w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-bold transition"
+        >
+          Kunjungi SPNBDigital
+        </a>
+      </div>
+    </div>
+    
+  </div>
+  
+  <script>
+    // Config
+    const API_BASE_URL = '/api';
+    const DEFAULT_COUNTDOWN = 5;
+    let countdown = DEFAULT_COUNTDOWN;
+    let redirectUrl = null;
+    let countdownInterval = null;
+    
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      // Get token from URL
+      const token = getTokenFromUrl();
+      
+      if (!token) {
+        showState('notFoundState');
+        return;
+      }
+      
+      // Check card status via API
+      checkCard(token);
+    });
+    
+    // Get token from URL
+    function getTokenFromUrl() {
+      // Support multiple URL patterns:
+      // /c/TOKEN or ?token=TOKEN or /redirect.html?token=TOKEN
+      const pathParts = window.location.pathname.split('/');
+      const lastPart = pathParts[pathParts.length - 1];
+      
+      // Check if last part looks like a token (alphanumeric, 8-32 chars)
+      if (/^[a-zA-Z0-9]{8,32}$/.test(lastPart)) {
+        return lastPart;
+      }
+      
+      // Check URL params
+      const params = new URLSearchParams(window.location.search);
+      return params.get('token') || params.get('t') || params.get('c');
+    }
+    
+    // Check card via API
+    async function checkCard(token) {
+      try {
+        const response = await fetch(`${API_BASE_URL}/public/card/${token}`);
+        const data = await response.json();
+        
+        if (!response.ok || !data.success) {
+          // Card not found
+          showState('notFoundState');
+          return;
+        }
+        
+        const card = data.data.card;
+        const store = data.data.store;
+        
+        // Check card status
+        if (card.access_status === 'DISABLED') {
+          showState('disabledState');
+          return;
+        }
+        
+        if (card.activation_status !== 'ACTIVE' || !store?.google_review_url) {
+          // Card belum diaktivasi - redirect ke halaman aktivasi
+          showState('inactiveState');
+          // Update link aktivasi
+          const activateLink = document.querySelector('#inactiveState a');
+          if (activateLink) {
+            activateLink.href = `aktivasi-publik.html?token=${token}`;
+            activateLink.textContent = 'Aktivasi Kartu Sekarang';
+          }
+          return;
+        }
+        
+        // Card is active - show redirect state
+        redirectUrl = store.google_review_url;
+        
+        document.getElementById('storeName').textContent = store.name || 'Bisnis Kami';
+        document.getElementById('cardId').textContent = card.card_id;
+        
+        // Set countdown (default 5 seconds)
+        countdown = DEFAULT_COUNTDOWN;
+        document.getElementById('countdownNumber').textContent = countdown;
+        document.getElementById('countdownText').textContent = `${countdown} detik`;
+        
+        showState('redirectState');
+        startCountdown();
+        
+      } catch (error) {
+        console.error('Error checking card:', error);
+        showState('notFoundState');
+      }
+    }
+    
+    // Show specific state
+    function showState(stateId) {
+      const states = ['loadingState', 'redirectState', 'notFoundState', 'disabledState', 'inactiveState'];
+      states.forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(stateId).classList.remove('hidden');
+    }
+    
+    // Start countdown
+    function startCountdown() {
+      const circle = document.getElementById('countdownCircle');
+      const number = document.getElementById('countdownNumber');
+      const text = document.getElementById('countdownText');
+      
+      const circumference = 2 * Math.PI * 45; // 283
+      const totalSeconds = countdown;
+      
+      countdownInterval = setInterval(() => {
+        countdown--;
+        
+        // Update number
+        number.textContent = countdown;
+        text.textContent = `${countdown} detik`;
+        
+        // Update circle
+        const offset = circumference * (1 - countdown / totalSeconds);
+        circle.style.strokeDashoffset = offset;
+        
+        if (countdown <= 0) {
+          clearInterval(countdownInterval);
+          redirectNow();
+        }
+      }, 1000);
+    }
+    
+    // Redirect immediately
+    function redirectNow() {
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+      }
+      
+      if (redirectUrl) {
+        window.location.href = redirectUrl;
+      }
+    }
+  </script>
+  
+</body>
+</html>

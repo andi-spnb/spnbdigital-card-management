@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buat Kartu Baru - SPNBDigital</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#F0F7FF',
+              100: '#E0EFFF',
+              500: '#0878F9',
+              600: '#0062D6',
+              700: '#004FB8',
+              800: '#0B2038',
+              900: '#082A52',
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body class="bg-[#EBF1F9]">
+  
+  <div class="admin-layout">
+    
+    <!-- Sidebar Container -->
+    <div id="sidebarContainer"></div>
+    
+    <!-- Main Content -->
+    <div class="main-content" id="mainWrapper">
+      
+      <!-- Header Container -->
+      <div id="headerContainer"></div>
+      
+      <!-- Page Content -->
+      <main class="p-4 sm:p-6" id="mainContent">
+        
+        <div class="max-w-2xl mx-auto">
+          
+          <!-- Quick Generate Card -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden mb-6">
+            <div class="px-5 py-4 border-b border-slate-100">
+              <h2 class="text-sm font-bold text-slate-900">Generate Kartu Cepat</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Buat batch kartu baru dengan cepat</p>
+            </div>
+            
+            <form id="quickGenerateForm" class="p-5 space-y-5">
+              
+              <!-- Jumlah Kartu -->
+              <div>
+                <label for="cardCount" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Jumlah Kartu <span class="text-red-500">*</span>
+                </label>
+                <div class="grid grid-cols-4 gap-2 mb-2">
+                  <button type="button" onclick="setCount(1)" class="count-btn py-2 border border-slate-200 rounded-lg text-sm font-semibold hover:border-blue-500 hover:text-blue-600 transition">1</button>
+                  <button type="button" onclick="setCount(5)" class="count-btn py-2 border border-slate-200 rounded-lg text-sm font-semibold hover:border-blue-500 hover:text-blue-600 transition">5</button>
+                  <button type="button" onclick="setCount(10)" class="count-btn py-2 border border-slate-200 rounded-lg text-sm font-semibold hover:border-blue-500 hover:text-blue-600 transition">10</button>
+                  <button type="button" onclick="setCount(25)" class="count-btn py-2 border border-slate-200 rounded-lg text-sm font-semibold hover:border-blue-500 hover:text-blue-600 transition">25</button>
+                </div>
+                <input 
+                  type="number" 
+                  id="cardCount"
+                  min="1"
+                  max="100"
+                  value="5"
+                  class="w-full px-4 py-3 text-sm rounded-xl border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                  placeholder="Atau masukkan jumlah custom"
+                >
+                <p class="text-xs text-slate-500 mt-1">Maksimal 100 kartu per batch</p>
+              </div>
+              
+              <!-- Notes -->
+              <div>
+                <label for="notes" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Catatan <span class="text-slate-400">(Opsional)</span>
+                </label>
+                <input 
+                  type="text" 
+                  id="notes"
+                  class="w-full px-4 py-3 text-sm rounded-xl border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                  placeholder="Contoh: Pesanan Toko ABC"
+                >
+              </div>
+              
+              <!-- Submit Button -->
+              <button 
+                type="submit"
+                id="submitBtn"
+                class="w-full py-3.5 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white rounded-xl text-sm font-bold shadow-lg shadow-blue-500/25 transition flex items-center justify-center space-x-2"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect height="6" width="6" x="3" y="3"></rect>
+                  <rect height="6" width="6" x="15" y="3"></rect>
+                  <rect height="6" width="6" x="3" y="15"></rect>
+                  <rect height="3" width="3" x="15" y="15"></rect>
+                </svg>
+                <span id="submitBtnText">Generate Kartu</span>
+              </button>
+              
+            </form>
+          </div>
+          
+          <!-- Result Card (hidden by default) -->
+          <div id="resultCard" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden mb-6">
+            <div class="px-5 py-4 border-b border-slate-100 bg-emerald-50">
+              <div class="flex items-center space-x-2">
+                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+                <h2 class="text-sm font-bold text-emerald-800">Kartu Berhasil Dibuat!</h2>
+              </div>
+            </div>
+            
+            <div class="p-5">
+              <div class="grid grid-cols-2 gap-4 mb-4">
+                <div class="bg-slate-50 rounded-lg p-3">
+                  <p class="text-xs text-slate-500">Batch Number</p>
+                  <p class="text-sm font-bold text-slate-900" id="resultBatchNumber">-</p>
+                </div>
+                <div class="bg-slate-50 rounded-lg p-3">
+                  <p class="text-xs text-slate-500">Jumlah Kartu</p>
+                  <p class="text-sm font-bold text-slate-900" id="resultCardCount">-</p>
+                </div>
+              </div>
+              
+              <div class="flex flex-col sm:flex-row gap-2">
+                <a 
+                  id="viewBatchLink"
+                  href="#"
+                  class="flex-1 py-2.5 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-sm font-semibold text-center transition"
+                >
+                  Lihat Detail Batch
+                </a>
+                <a 
+                  href="/app/generator-qr.html"
+                  class="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold text-center transition"
+                >
+                  Generate QR Code
+                </a>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Info Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            
+            <!-- Link to Generator QR -->
+            <a href="/app/generator-qr.html" class="block bg-white rounded-xl border border-slate-200 shadow-sm p-5 hover:border-blue-300 hover:shadow-md transition group">
+              <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect height="6" width="6" x="3" y="3"></rect>
+                  <rect height="6" width="6" x="15" y="3"></rect>
+                  <rect height="6" width="6" x="3" y="15"></rect>
+                  <rect height="3" width="3" x="15" y="15"></rect>
+                </svg>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900 mb-1">Generator QR Code</h3>
+              <p class="text-xs text-slate-500">Generate kartu lengkap dengan preview QR code dan download ZIP</p>
+            </a>
+            
+            <!-- Link to Batch List -->
+            <a href="/app/batch.html" class="block bg-white rounded-xl border border-slate-200 shadow-sm p-5 hover:border-blue-300 hover:shadow-md transition group">
+              <div class="w-12 h-12 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                </svg>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900 mb-1">Daftar Batch</h3>
+              <p class="text-xs text-slate-500">Lihat semua batch produksi yang sudah dibuat sebelumnya</p>
+            </a>
+            
+            <!-- Link to Cards List -->
+            <a href="/app/kartu.html" class="block bg-white rounded-xl border border-slate-200 shadow-sm p-5 hover:border-blue-300 hover:shadow-md transition group">
+              <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect height="14" rx="2" width="20" x="2" y="5"></rect>
+                  <line x1="2" x2="22" y1="10" y2="10"></line>
+                </svg>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900 mb-1">Semua Kartu</h3>
+              <p class="text-xs text-slate-500">Lihat dan kelola semua kartu yang sudah di-generate</p>
+            </a>
+            
+            <!-- Stats Card -->
+            <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl shadow-sm p-5 text-white">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold">Statistik Kartu</h3>
+                <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M18 20V10M12 20V4M6 20v-6"></path>
+                </svg>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <p class="text-2xl font-extrabold" id="statTotal">-</p>
+                  <p class="text-xs text-slate-400">Total Kartu</p>
+                </div>
+                <div>
+                  <p class="text-2xl font-extrabold text-emerald-400" id="statActive">-</p>
+                  <p class="text-xs text-slate-400">Aktif</p>
+                </div>
+              </div>
+            </div>
+            
+          </div>
+          
+        </div>
+        
+      </main>
+      
+    </div>
+    
+  </div>
+  
+  <!-- Scripts -->
+  <script src="../assets/js/utils.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/components.js"></script>
+  <script src="../assets/js/app.js"></script>
+  
+  <script>
+    // Page initialization
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Check auth
+      const isLoggedIn = await Auth.checkAuth();
+      if (!isLoggedIn) return;
+      
+      // Render layout
+      App.renderLayout('kartu-buat', 'Buat Kartu', 'Generate kartu Google Review baru');
+      
+      // Form submit
+      document.getElementById('quickGenerateForm').addEventListener('submit', handleQuickGenerate);
+      
+      // Load stats
+      loadStats();
+    });
+    
+    // Set count from quick buttons
+    function setCount(count) {
+      document.getElementById('cardCount').value = count;
+      
+      // Update button styles
+      document.querySelectorAll('.count-btn').forEach(btn => {
+        btn.classList.remove('border-blue-500', 'text-blue-600', 'bg-blue-50');
+      });
+      event.target.classList.add('border-blue-500', 'text-blue-600', 'bg-blue-50');
+    }
+    
+    // Load stats
+    async function loadStats() {
+      try {
+        const response = await API.dashboard.getStats();
+        if (response.success) {
+          document.getElementById('statTotal').textContent = response.data.cards?.total || 0;
+          document.getElementById('statActive').textContent = response.data.cards?.active || 0;
+        }
+      } catch (error) {
+        console.error('Error loading stats:', error);
+      }
+    }
+    
+    // Handle quick generate
+    async function handleQuickGenerate(event) {
+      event.preventDefault();
+      
+      const count = parseInt(document.getElementById('cardCount').value);
+      const notes = document.getElementById('notes').value.trim();
+      
+      if (count < 1 || count > 100) {
+        Components.showToast('Jumlah kartu harus antara 1-100', 'error');
+        return;
+      }
+      
+      // Show loading
+      const btn = document.getElementById('submitBtn');
+      const btnText = document.getElementById('submitBtnText');
+      btn.disabled = true;
+      btnText.textContent = 'Generating...';
+      
+      try {
+        const response = await API.cards.generate(count, notes);
+        
+        if (response.success) {
+          const batch = response.data.batch;
+          const cards = response.data.cards;
+          
+          // Show result card
+          document.getElementById('resultCard').classList.remove('hidden');
+          document.getElementById('resultBatchNumber').textContent = batch.batch_number;
+          document.getElementById('resultCardCount').textContent = `${cards.length} kartu`;
+          document.getElementById('viewBatchLink').href = `batch.html?id=${batch.id}`;
+          
+          // Scroll to result
+          document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
+          
+          Components.showToast(`${cards.length} kartu berhasil di-generate!`, 'success');
+          
+          // Reload stats
+          loadStats();
+          
+          // Reset form
+          document.getElementById('quickGenerateForm').reset();
+          document.getElementById('cardCount').value = 5;
+        }
+      } catch (error) {
+        Components.showToast(error.message || 'Gagal generate kartu', 'error');
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'Generate Kartu';
+      }
+    }
+  </script>
+  
+</body>
+</html>

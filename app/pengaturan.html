@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengaturan - SPNBDigital</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#F0F7FF',
+              100: '#E0EFFF',
+              500: '#0878F9',
+              600: '#0062D6',
+              700: '#004FB8',
+              800: '#0B2038',
+              900: '#082A52',
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body class="bg-[#EBF1F9]">
+  
+  <div class="admin-layout">
+    
+    <!-- Sidebar Container -->
+    <div id="sidebarContainer"></div>
+    
+    <!-- Main Content -->
+    <div class="main-content" id="mainWrapper">
+      
+      <!-- Header Container -->
+      <div id="headerContainer"></div>
+      
+      <!-- Page Content -->
+      <main class="p-6" id="mainContent">
+        
+        <div class="max-w-3xl space-y-6">
+          
+          <!-- Profile Settings -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100">
+              <h2 class="text-sm font-bold text-slate-900">Profil Pengguna</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Kelola informasi akun Anda</p>
+            </div>
+            
+            <form id="profileForm" class="p-5 space-y-5">
+              <div class="flex items-center space-x-5">
+                <div class="w-20 h-20 rounded-full bg-slate-900 text-white font-bold text-2xl flex items-center justify-center flex-shrink-0">
+                  <span id="userInitial">A</span>
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-slate-900" id="userName">Administrator</h3>
+                  <p class="text-sm text-slate-500" id="userRole">Administrator</p>
+                </div>
+              </div>
+              
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap</label>
+                  <input 
+                    type="text" 
+                    id="fullName"
+                    class="w-full px-4 py-2.5 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                  >
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1.5">Email</label>
+                  <input 
+                    type="email" 
+                    id="email"
+                    class="w-full px-4 py-2.5 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                  >
+                </div>
+              </div>
+              
+              <div class="flex justify-end pt-4 border-t border-slate-100">
+                <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-bold transition">
+                  Simpan Perubahan
+                </button>
+              </div>
+            </form>
+          </div>
+          
+          <!-- Application Settings -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100">
+              <h2 class="text-sm font-bold text-slate-900">Pengaturan Aplikasi</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Konfigurasi perilaku aplikasi</p>
+            </div>
+            
+            <form id="appSettingsForm" class="p-5 space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1.5">Prefix ID Kartu</label>
+                  <input 
+                    type="text" 
+                    id="cardIdPrefix"
+                    maxlength="10"
+                    class="w-full px-4 py-2.5 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                  >
+                  <p class="text-xs text-slate-500 mt-1">Contoh: JC- akan menghasilkan JC-000001</p>
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1.5">Countdown Redirect (detik)</label>
+                  <input 
+                    type="number" 
+                    id="redirectCountdown"
+                    min="1"
+                    max="30"
+                    class="w-full px-4 py-2.5 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                  >
+                  <p class="text-xs text-slate-500 mt-1">Waktu tunggu sebelum redirect ke Google Review</p>
+                </div>
+              </div>
+              
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Item per Halaman</label>
+                <select 
+                  id="itemsPerPage"
+                  class="w-full px-4 py-2.5 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                >
+                  <option value="5">5 item</option>
+                  <option value="10">10 item</option>
+                  <option value="25">25 item</option>
+                  <option value="50">50 item</option>
+                </select>
+              </div>
+              
+              <div class="flex justify-end pt-4 border-t border-slate-100">
+                <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-bold transition">
+                  Simpan Pengaturan
+                </button>
+              </div>
+            </form>
+          </div>
+          
+          <!-- Change Password -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100">
+              <h2 class="text-sm font-bold text-slate-900">Ubah Password</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Perbarui password akun Anda</p>
+            </div>
+            
+            <form id="passwordForm" class="p-5 space-y-5">
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Password Saat Ini</label>
+                <input 
+                  type="password" 
+                  id="currentPassword"
+                  class="w-full px-4 py-2.5 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                  placeholder="Masukkan password saat ini"
+                >
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1.5">Password Baru</label>
+                  <input 
+                    type="password" 
+                    id="newPassword"
+                    class="w-full px-4 py-2.5 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                    placeholder="Masukkan password baru"
+                  >
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1.5">Konfirmasi Password</label>
+                  <input 
+                    type="password" 
+                    id="confirmPassword"
+                    class="w-full px-4 py-2.5 text-sm rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                    placeholder="Ulangi password baru"
+                  >
+                </div>
+              </div>
+              
+              <div class="flex justify-end pt-4 border-t border-slate-100">
+                <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-bold transition">
+                  Ubah Password
+                </button>
+              </div>
+            </form>
+          </div>
+          
+          <!-- Data Management -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100">
+              <h2 class="text-sm font-bold text-slate-900">Manajemen Data</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Backup dan reset data aplikasi</p>
+            </div>
+            
+            <div class="p-5 space-y-4">
+              <!-- Stats -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div class="p-4 bg-slate-50 rounded-lg text-center">
+                  <div class="text-2xl font-extrabold text-slate-900" id="statCards">0</div>
+                  <div class="text-xs text-slate-500">Total Kartu</div>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-lg text-center">
+                  <div class="text-2xl font-extrabold text-slate-900" id="statStores">0</div>
+                  <div class="text-xs text-slate-500">Total Toko</div>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-lg text-center">
+                  <div class="text-2xl font-extrabold text-slate-900" id="statActivities">0</div>
+                  <div class="text-xs text-slate-500">Total Aktivitas</div>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-lg text-center">
+                  <div class="text-sm font-bold text-slate-700" id="statLastBackup">-</div>
+                  <div class="text-xs text-slate-500">Backup Terakhir</div>
+                </div>
+              </div>
+              
+              <!-- Actions -->
+              <div class="flex flex-wrap gap-3 pt-4 border-t border-slate-100">
+                <button 
+                  onclick="exportData()"
+                  class="inline-flex items-center px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-semibold transition space-x-2"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" x2="12" y1="15" y2="3"></line>
+                  </svg>
+                  <span>Export Data</span>
+                </button>
+                
+                <label class="inline-flex items-center px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold transition space-x-2 cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" x2="12" y1="3" y2="15"></line>
+                  </svg>
+                  <span>Import Data</span>
+                  <input type="file" accept=".json" onchange="importData(event)" class="hidden">
+                </label>
+                
+                <button 
+                  onclick="confirmReset()"
+                  class="inline-flex items-center px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-semibold transition space-x-2"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                  <span>Reset Semua Data</span>
+                </button>
+              </div>
+              
+              <div class="p-3 bg-amber-50 rounded-lg border border-amber-100">
+                <p class="text-xs text-amber-700">
+                  <span class="font-semibold">⚠️ Perhatian:</span> Reset data akan menghapus semua kartu, toko, dan riwayat aktivitas. Pastikan untuk export data terlebih dahulu jika diperlukan.
+                </p>
+              </div>
+            </div>
+          </div>
+          
+          <!-- About -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100">
+              <h2 class="text-sm font-bold text-slate-900">Tentang Aplikasi</h2>
+            </div>
+            
+            <div class="p-5">
+              <div class="flex items-center space-x-4">
+                <div class="w-12 h-12 rounded-xl bg-slate-900 text-blue-400 flex items-center justify-center">
+                  <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M12 2a7 7 0 1 0 7 7"></path>
+                    <path d="M12 6a3 3 0 1 0 3 3"></path>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-slate-900">SPNBDigital</h3>
+                  <p class="text-sm text-slate-500">Google Review Card Management System</p>
+                </div>
+              </div>
+              
+              <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <span class="text-slate-500">Versi:</span>
+                  <span class="font-semibold text-slate-900 ml-2">1.0.0</span>
+                </div>
+                <div>
+                  <span class="text-slate-500">Build:</span>
+                  <span class="font-semibold text-slate-900 ml-2">2026.10.14</span>
+                </div>
+                <div>
+                  <span class="text-slate-500">Developer:</span>
+                  <span class="font-semibold text-slate-900 ml-2">SPNBDigital Team</span>
+                </div>
+                <div>
+                  <span class="text-slate-500">Website:</span>
+                  <a href="https://spnbdigital.id" target="_blank" class="font-semibold text-blue-600 ml-2 hover:underline">spnbdigital.id</a>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+        
+      </main>
+      
+    </div>
+    
+  </div>
+  
+  <!-- Scripts -->
+  <script src="../assets/js/utils.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/components.js"></script>
+  <script src="../assets/js/app.js"></script>
+  
+  <script>
+    // Page initialization
+    document.addEventListener('DOMContentLoaded', () => {
+      // Check auth
+      if (!Auth.checkAuth()) return;
+      
+      // Init data
+      Data.init();
+      
+      // Render layout
+      App.renderLayout('pengaturan', 'Pengaturan', 'Konfigurasi aplikasi dan profil pengguna');
+      
+      // Load current settings
+      loadSettings();
+      loadStats();
+      
+      // Form handlers
+      document.getElementById('profileForm').addEventListener('submit', saveProfile);
+      document.getElementById('appSettingsForm').addEventListener('submit', saveAppSettings);
+      document.getElementById('passwordForm').addEventListener('submit', changePassword);
+    });
+    
+    // Load current settings
+    function loadSettings() {
+      const user = Auth.getCurrentUser();
+      const settings = Data.getSettings();
+      
+      // Profile
+      document.getElementById('userInitial').textContent = user.name ? user.name.charAt(0).toUpperCase() : 'A';
+      document.getElementById('userName').textContent = user.name || 'Administrator';
+      document.getElementById('userRole').textContent = user.role || 'Administrator';
+      document.getElementById('fullName').value = user.name || 'Administrator';
+      document.getElementById('email').value = user.email || 'admin@spnbdigital.id';
+      
+      // App settings
+      document.getElementById('cardIdPrefix').value = settings.cardIdPrefix || 'JC-';
+      document.getElementById('redirectCountdown').value = settings.redirectCountdown || 5;
+      document.getElementById('itemsPerPage').value = settings.itemsPerPage || 10;
+    }
+    
+    // Load stats
+    function loadStats() {
+      const cards = Data.getCards();
+      const stores = Data.getStores();
+      const activities = Data.getActivities();
+      const settings = Data.getSettings();
+      
+      document.getElementById('statCards').textContent = cards.length;
+      document.getElementById('statStores').textContent = stores.length;
+      document.getElementById('statActivities').textContent = activities.length;
+      document.getElementById('statLastBackup').textContent = settings.lastBackup 
+        ? Utils.formatDateShort(settings.lastBackup) 
+        : 'Belum pernah';
+    }
+    
+    // Save profile
+    function saveProfile(event) {
+      event.preventDefault();
+      
+      const name = document.getElementById('fullName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      
+      if (!name) {
+        Components.showToast('Nama tidak boleh kosong', 'error');
+        return;
+      }
+      
+      // Update user in localStorage
+      const user = Auth.getCurrentUser();
+      user.name = name;
+      user.email = email;
+      localStorage.setItem('spnb_user', JSON.stringify(user));
+      
+      // Update display
+      document.getElementById('userInitial').textContent = name.charAt(0).toUpperCase();
+      document.getElementById('userName').textContent = name;
+      
+      Components.showToast('Profil berhasil disimpan', 'success');
+    }
+    
+    // Save app settings
+    function saveAppSettings(event) {
+      event.preventDefault();
+      
+      const cardIdPrefix = document.getElementById('cardIdPrefix').value.trim() || 'JC-';
+      const redirectCountdown = parseInt(document.getElementById('redirectCountdown').value) || 5;
+      const itemsPerPage = parseInt(document.getElementById('itemsPerPage').value) || 10;
+      
+      Data.saveSettings({
+        cardIdPrefix,
+        redirectCountdown,
+        itemsPerPage
+      });
+      
+      Components.showToast('Pengaturan berhasil disimpan', 'success');
+    }
+    
+    // Change password
+    function changePassword(event) {
+      event.preventDefault();
+      
+      const currentPassword = document.getElementById('currentPassword').value;
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      
+      if (!currentPassword || !newPassword || !confirmPassword) {
+        Components.showToast('Semua field harus diisi', 'error');
+        return;
+      }
+      
+      if (currentPassword !== 'admin123') {
+        Components.showToast('Password saat ini salah', 'error');
+        return;
+      }
+      
+      if (newPassword.length < 6) {
+        Components.showToast('Password baru minimal 6 karakter', 'error');
+        return;
+      }
+      
+      if (newPassword !== confirmPassword) {
+        Components.showToast('Konfirmasi password tidak cocok', 'error');
+        return;
+      }
+      
+      // In real app, this would update the password
+      // For demo, we just show success message
+      Components.showToast('Password berhasil diubah (demo only)', 'success');
+      
+      // Clear form
+      document.getElementById('currentPassword').value = '';
+      document.getElementById('newPassword').value = '';
+      document.getElementById('confirmPassword').value = '';
+    }
+    
+    // Export data
+    function exportData() {
+      const data = {
+        cards: Data.getCards(),
+        stores: Data.getStores(),
+        activities: Data.getActivities(),
+        settings: Data.getSettings(),
+        exportedAt: new Date().toISOString()
+      };
+      
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.download = `spnbdigital-backup-${new Date().toISOString().split('T')[0]}.json`;
+      link.href = url;
+      link.click();
+      
+      URL.revokeObjectURL(url);
+      
+      // Update last backup
+      Data.saveSettings({ lastBackup: new Date().toISOString() });
+      loadStats();
+      
+      Components.showToast('Data berhasil diexport', 'success');
+    }
+    
+    // Import data
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          
+          Components.showConfirm({
+            title: 'Konfirmasi Import',
+            message: `File backup berisi ${data.cards?.length || 0} kartu, ${data.stores?.length || 0} toko, dan ${data.activities?.length || 0} aktivitas. Data saat ini akan diganti. Lanjutkan?`,
+            confirmText: 'Ya, Import',
+            cancelText: 'Batal',
+            type: 'warning',
+            onConfirm: () => {
+              if (data.cards) localStorage.setItem('spnb_cards', JSON.stringify(data.cards));
+              if (data.stores) localStorage.setItem('spnb_stores', JSON.stringify(data.stores));
+              if (data.activities) localStorage.setItem('spnb_activities', JSON.stringify(data.activities));
+              if (data.settings) localStorage.setItem('spnb_settings', JSON.stringify(data.settings));
+              
+              Components.showToast('Data berhasil diimport', 'success');
+              loadSettings();
+              loadStats();
+            }
+          });
+        } catch (error) {
+          Components.showToast('File tidak valid', 'error');
+        }
+      };
+      reader.readAsText(file);
+      
+      // Reset input
+      event.target.value = '';
+    }
+    
+    // Confirm reset
+    function confirmReset() {
+      Components.showConfirm({
+        title: 'Reset Semua Data',
+        message: 'Apakah Anda yakin ingin menghapus semua data? Tindakan ini tidak dapat dibatalkan. Disarankan untuk export data terlebih dahulu.',
+        confirmText: 'Ya, Reset',
+        cancelText: 'Batal',
+        type: 'warning',
+        onConfirm: () => {
+          Data.resetAllData();
+          Components.showToast('Semua data berhasil direset', 'success');
+          loadSettings();
+          loadStats();
+        }
+      });
+    }
+  </script>
+  
+</body>
+</html>
