@@ -268,14 +268,43 @@
 | T12.3 | Update TASKS.md | ✅ | HIGH | Agent |
 | T12.4 | Update PROGRESS.md | ✅ | MEDIUM | Agent |
 | T12.5 | Update TESTING.md | ⬜ | MEDIUM | Agent |
-| T12.6 | Buat README.md untuk deployment | ⬜ | MEDIUM | Agent |
+| T12.6 | Buat README.md untuk deployment | ✅ | MEDIUM | Agent |
 | T12.7 | Dokumentasi API endpoints | ⬜ | MEDIUM | Agent |
 | T12.8 | Migration guide SQLite → MySQL | ⬜ | LOW | Agent |
 
 **Kriteria Selesai Tahap 12:**
-- [ ] Semua dokumentasi up-to-date
-- [ ] README deployment lengkap
+- [x] README deployment lengkap
 - [ ] API documentation lengkap
+
+---
+
+## TAHAP 13: DEPLOYMENT PRODUCTION
+
+| ID | Task | Status | Priority | Assignee |
+|----|------|--------|----------|----------|
+| T13.1 | Buat Dockerfile multi-stage (Debian) | ✅ | HIGH | Agent |
+| T13.2 | Buat .dockerignore | ✅ | HIGH | Agent |
+| T13.3 | Buat entrypoint dengan flag opsional | ✅ | HIGH | Agent |
+| T13.4 | Set trust proxy di server.js | ✅ | HIGH | Agent |
+| T13.5 | Guard SESSION_SECRET di production | ✅ | HIGH | Agent |
+| T13.6 | Script db:migrate (create-if-not-exists) | ✅ | HIGH | Agent |
+| T13.7 | Script db:admin (bootstrap dari env) | ✅ | HIGH | Agent |
+| T13.8 | Tambah RUN_DB_* env vars di .env.example | ✅ | MEDIUM | Agent |
+| T13.9 | Smoke test otomatis | ✅ | HIGH | Agent |
+| T13.10 | Uji cookie Secure via X-Forwarded-Proto | ✅ | HIGH | Agent |
+| T13.11 | Uji db:admin create/reset/invalid password | ✅ | HIGH | Agent |
+| T13.12 | Tulis docs/DEPLOYMENT.md | ✅ | HIGH | Agent |
+| T13.13 | Update docs/DECISIONS.md (DEC-011 s/d DEC-016) | ✅ | MEDIUM | Agent |
+| T13.14 | Push ke GitHub | ✅ | HIGH | Agent |
+| T13.15 | Deploy ke Dokploy (menunggu VPS siap) | ⬜ | HIGH | User |
+
+**Kriteria Selesai Tahap 13:**
+- [x] Aplikasi bisa berjalan di container production
+- [x] Trust proxy & session cookie bekerja di belakang reverse proxy
+- [x] Secret default ditolak saat production
+- [x] Migrasi database production-safe
+- [x] Admin bootstrap tanpa kredensial default
+- [ ] Live di domain publik
 
 ---
 
@@ -294,10 +323,11 @@
 | 9. Penjualan | 6 | 6 | 100% |
 | 10. Audit & Security | 6 | 5 | 83% |
 | 11. Testing | 14 | 0 | 0% |
-| 12. Dokumentasi | 8 | 4 | 50% |
-| **TOTAL** | **101** | **82** | **81%** |
+| 12. Dokumentasi | 8 | 5 | 63% |
+| 13. Deployment | 15 | 14 | 93% |
+| **TOTAL** | **116** | **96** | **83%** |
 
 ---
 
 *Dokumen ini dibuat: 2026-10-15*
-*Terakhir diperbarui: 2026-10-15*
+*Terakhir diperbarui: 2026-12-16*

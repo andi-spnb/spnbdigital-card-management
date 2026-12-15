@@ -1,0 +1,46 @@
+# Dependencies (di-install ulang di dalam image)
+node_modules
+npm-debug.log*
+
+# Secrets - JANGAN pernah masuk image
+.env
+.env.local
+.env.production
+
+# Database lokal (berisi data asli)
+database/*.sqlite
+database/*.sqlite-journal
+database/*.db
+
+# Generated files
+public/qrcodes/*
+public/exports/*
+!public/qrcodes/.gitkeep
+!public/exports/.gitkeep
+
+# Docs & tooling tidak diperlukan di runtime
+docs
+.git
+.gitignore
+.gitattributes
+AGENTS.md
+README.md
+Dockerfile
+.dockerignore
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode
+.idea
+*.swp
+*.swo
+
+# Build & temp
+dist
+build
+tmp
+temp
+*.log
+*.tmp
+coverage

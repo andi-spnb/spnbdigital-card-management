@@ -162,11 +162,97 @@ Setiap keputusan dicatat dengan format:
 
 | ID | Topik | Status |
 |----|-------|--------|
-| DEC-P01 | Library untuk generate QR Code | PENDING - Perlu riset |
-| DEC-P02 | Library untuk download ZIP | PENDING - Perlu riset |
-| DEC-P03 | Hosting/deployment | PENDING - Belum dibahas |
+| DEC-P01 | Library untuk generate QR Code | RESOLVED - `qrcode` (sudah diimplementasi) |
+| DEC-P02 | Library untuk download ZIP | RESOLVED - `archiver` (sudah diimplementasi) |
+| DEC-P03 | Hosting/deployment | RESOLVED - VPS + Dokploy (lihat docs/DEPLOYMENT.md) |
+
+---
+
+## KEPUTUSAN DEPLOYMENT (2026-12-16)
+
+### DEC-011: Deploy via Docker dengan base image Debian
+
+| Aspek | Detail |
+|-------|--------|
+| **ID** | DEC-011 |
+| **Tanggal** | 2026-12-16 |
+| **Konteks** | Deploy ke VPS 2/8 dengan Dokploy. Modul `sqlite3` adalah native module yang membutuhkan toolchain kompilasi bila prebuild tidak tersedia. |
+| **Keputusan** | Menggunakan `node:22-bookworm-slim` (Debian) sebagai base image, bukan Alpine. |
+| **Alasan** | Prebuild `sqlite3` tersedia untuk glibc Debian. Alpine (musl) memaksa kompilasi native dan sering gagal. |
+| **Konsekuensi** | (+) Build lebih andal. (+) Tidak butuh toolchain di runtime. (-) Image lebih besar dari Alpine. |
+| **Status** | ACTIVE |
+
+---
+
+### DEC-012: Trust proxy dan session cookie Secure
+
+| Aspek | Detail |
+|-------|--------|
+| **ID** | DEC-012 |
+| **Tanggal** | 2026-12-16 |
+| **Konteks** | Di production, session cookie memakai `secure: true`. Express di belakang Traefik tidak tahu request asli berasal dari HTTPS kecuali `trust proxy` diset. |
+| **Keputusan** | Set `app.set('trust proxy', 1)` di `server/server.js` sebelum middleware lain. |
+| **Alasan** | Tanpa ini, cookie `Secure` tidak dikirim ke browser karena Express menganggap request datang via HTTP. Gejalanya login sukses tapi tidak tersimpan. `express-rate-limit` juga melihat IP internal Traefik, bukan IP asli user. |
+| **Konsekuensi** | (+) Cookie Secure berfungsi. (+) `req.ip` akurat. (-) Wajib memastikan aplikasi tidak diekspos langsung ke publik tanpa proxy. |
+| **Status** | ACTIVE |
+
+---
+
+### DEC-013: Production menolak SESSION_SECRET default
+
+| Aspek | Detail |
+|-------|--------|
+| **ID** | DEC-013 |
+| **Tanggal** | 2026-12-16 |
+| **Konteks** | Sekarang `SESSION_SECRET` punya fallback string yang mudah ditebak. Di production, ini memungkinkan pemalsuan session. |
+| **Keputusan** | Di `NODE_ENV=production`, app melakukan `process.exit(1)` bila `SESSION_SECRET` kosong atau masih default. |
+| **Alasan** | Fail-fast lebih aman daripada menjalankan situs publik dengan secret yang diketahui. Lebih baik down saat deploy daripada bocor. |
+| **Konsekuensi** | (+) Tidak mungkin lupa mengganti secret. (-) Deploy gagal bila env belum diisi (diinginkan). |
+| **Status** | ACTIVE |
+
+---
+
+### DEC-014: Bootstrap admin via env, bukan seed default
+
+| Aspek | Detail |
+|-------|--------|
+| **ID** | DEC-014 |
+| **Tanggal** | 2026-12-16 |
+| **Konteks** | Seed development membuat `admin/admin123`. Situs publik dengan kredensial ini bisa diambil alih siapa pun dalam hitungan menit. |
+| **Keputusan** | Menambah `db:admin` yang membaca `ADMIN_USERNAME` + `ADMIN_PASSWORD` dari environment variable. Entrypoint container menjalankan ini hanya bila `RUN_DB_ADMIN=true`. Password minimal 10 karakter. |
+| **Alasan** | Tidak ada kredensial default di production. Admin pertama dibuat dari nilai yang hanya diketahui operator. |
+| **Konsekuensi** | (+) Tidak ada backdoor. (+) Bisa reset password dengan set `ADMIN_FORCE_PASSWORD=true`. (-) Operator harus mengisi env saat deployment pertama. |
+| **Status** | ACTIVE |
+
+---
+
+### DEC-015: Migrasi production terpisah dari sync development
+
+| Aspek | Detail |
+|-------|--------|
+| **ID** | DEC-015 |
+| **Tanggal** | 2026-12-16 |
+| **Konteks** | `db:sync` memakai `alter: true` yang pada SQLite dapat rebuild tabel dan berisiko mengubah data. Aman untuk development, berbahaya di production. |
+| **Keputusan** | Menambah `db:migrate` yang hanya menjalankan `syncDatabase({ alter: false, force: false })` (create-if-not-exists). Entrypoint container memanggil ini hanya bila `RUN_DB_MIGRATE=true`. |
+| **Alasan** | Schema change yang aman untuk production tidak boleh mengubah kolom yang sudah ada. Untuk rename/drop, harus pakai migrasi SQL eksplisit. |
+| **Konsekuensi** | (+) Data aman saat deploy. (-) Perubahan skema bersifat destruktif tetap butuh migrasi manual. |
+| **Status** | ACTIVE |
+
+---
+
+### DEC-016: SQLite file di dalam volume
+
+| Aspek | Detail |
+|-------|--------|
+| **ID** | DEC-016 |
+| **Tanggal** | 2026-12-16 |
+| **Konteks** | Container bersifat ephemeral. Tanpa volume, setiap deploy menghapus database dan QR code. |
+| **Keputusan** | Mount `/app/database` dan `/app/public/qrcodes` sebagai named volume di Dokploy. |
+| **Alasan** | Named volume bertahan lintas container dan deployment. |
+| **Konsekuensi** | (+) Data aman. (-) Wajib backup volume secara berkala ke luar VPS. |
+| **Status** | ACTIVE |
 
 ---
 
 *Dokumen ini dibuat: 2026-10-14*
-*Terakhir diperbarui: 2026-10-14*
+*Terakhir diperbarui: 2026-12-16*

@@ -7,9 +7,11 @@
     "start": "node server/server.js",
     "dev": "nodemon server/server.js",
     "db:sync": "node server/scripts/sync-db.js",
+    "db:migrate": "node server/scripts/migrate-db.js",
     "db:seed": "node server/scripts/seed-db.js",
     "db:reset": "node server/scripts/reset-db.js",
-    "test": "echo \"No tests specified\" && exit 0"
+    "db:admin": "node server/scripts/setup-admin.js",
+    "test": "node server/scripts/smoke-test.js"
   },
   "keywords": [
     "google-review",

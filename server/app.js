@@ -34,10 +34,22 @@ app.use(helmet({
 }));
 
 // CORS
-app.use(cors({
-  origin: config.app.env === 'development' ? true : config.app.url,
+const corsOptions = {
   credentials: true
-}));
+};
+
+// Di production, kunci origin ke APP_URL. Bila APP_URL kosong,
+// matikan CORS cross-origin (tetap aman karena frontend dilayani
+// dari domain yang sama).
+if (config.app.env === 'development') {
+  corsOptions.origin = true;
+} else if (config.app.url) {
+  corsOptions.origin = [config.app.url];
+} else {
+  corsOptions.origin = false;
+}
+
+app.use(cors(corsOptions));
 
 // ===========================================
 // BODY PARSING
@@ -58,6 +70,17 @@ if (config.app.env !== 'test') {
 // SESSION
 // ===========================================
 
+// Peringatan bila production masih memakai secret default
+if (config.app.env === 'production' && (
+  !config.session.secret ||
+  config.session.secret === 'default-secret-change-me' ||
+  config.session.secret === 'dev-secret-key-change-in-production'
+)) {
+  console.error('⛔ FATAL: SESSION_SECRET belum diisi / masih default di production.');
+  console.error('   Set SESSION_SECRET di environment variable (openssl rand -hex 32).');
+  process.exit(1);
+}
+
 app.use(session({
   name: config.session.name,
   secret: config.session.secret,
@@ -76,9 +99,9 @@ app.use(session({
 // ===========================================
 
 // Serve frontend files
-app.use('/app', express.static(path.join(__dirname, '../app')));
-app.use('/assets', express.static(path.join(__dirname, '../assets')));
-app.use('/public', express.static(path.join(__dirname, '../public')));
+app.use('/app', express.static(path.join(__dirname, '../app'), { maxAge: '1h' }));
+app.use('/assets', express.static(path.join(__dirname, '../assets'), { maxAge: '1d' }));
+app.use('/public', express.static(path.join(__dirname, '../public'), { maxAge: '1h' }));
 
 // Serve showcase (index.html) as landing page
 app.use(express.static(path.join(__dirname, '..')));
@@ -87,13 +110,14 @@ app.use(express.static(path.join(__dirname, '..')));
 // API ROUTES
 // ===========================================
 
-// Health check
+// Health check (dipakai Docker HEALTHCHECK dan uptime monitoring)
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
     timestamp: new Date().toISOString(),
     app: config.app.name,
-    env: config.app.env
+    env: config.app.env,
+    uptime: process.uptime()
   });
 });
 
@@ -163,6 +187,15 @@ app.use((req, res, next) => {
 // Global error handler
 app.use((err, req, res, next) => {
   console.error('Error:', err);
+
+  // Body parser error (JSON malformed, payload terlalu besar)
+  if (err.type === 'entity.parse.failed' || err.type === 'entity.too.large') {
+    return res.status(400).json({
+      success: false,
+      error: 'BAD_REQUEST',
+      message: 'Body request tidak valid'
+    });
+  }
 
   // Sequelize validation error
   if (err.name === 'SequelizeValidationError') {

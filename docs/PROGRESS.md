@@ -8,10 +8,83 @@
 | Metrik | Nilai |
 |--------|-------|
 | **Tanggal Mulai** | 2026-10-14 |
-| **Tanggal Update** | 2026-10-15 07:10 |
-| **Phase Aktif** | Phase 8 - Testing |
-| **Tasks Selesai** | 82 / 101 |
-| **Progres Keseluruhan** | ~81% |
+| **Tanggal Update** | 2026-12-16 |
+| **Phase Aktif** | Phase 13 - Deployment |
+| **Tasks Selesai** | 96 / 116 |
+| **Progres Keseluruhan** | ~83% |
+
+---
+
+## UPDATE: Persiapan Deployment Dokploy (2026-12-16)
+
+### Konteks
+
+User membeli VPS 2 vCPU / 8 GB RAM / 100 GB dengan Dokploy terpasang. Aplikasi ini akan menjadi service pertama, direncanakan menampung beberapa website lain di server yang sama.
+
+### Masalah yang Ditemukan
+
+Kode dibuat untuk `localhost` dan `NODE_ENV=development`. Bila langsung dideploy, ada 7 jebakan:
+
+| No | Masalah | Dampak bila dideploy apa adanya |
+|----|---------|--------------------------------|
+| 1 | `trust proxy` tidak diset | Cookie `Secure` ditolak, login tidak bertahan |
+| 2 | `NODE_ENV=production` mematikan auto-sync | Tabel tidak dibuat, app error saat query |
+| 3 | Seed default `admin/admin123` | Situs publik bisa diambil alih |
+| 4 | SQLite di file lokal container | Data hilang tiap deploy |
+| 5 | `PUBLIC_URL` default localhost | QR code mengarah ke localhost |
+| 6 | Session `MemoryStore` | Restart = semua admin logout |
+| 7 | `sqlite3` native module | Build gagal di image Alpine |
+
+### File Baru
+
+| File | Deskripsi |
+|------|-----------|
+| `Dockerfile` | Multi-stage, base `node:22-bookworm-slim`, non-root, HEALTHCHECK |
+| `.dockerignore` | Mengecualikan `.env`, sqlite, `node_modules`, docs |
+| `docker/entrypoint.sh` | Migrasi + bootstrap admin opsional via `RUN_DB_*` |
+| `server/scripts/migrate-db.js` | `syncDatabase({ alter: false, force: false })`, production safe |
+| `server/scripts/setup-admin.js` | Buat/reset admin dari env, password minimal 10 char |
+| `server/scripts/smoke-test.js` | 18 pemeriksaan otomatis (config, docker, script wiring) |
+| `docs/DEPLOYMENT.md` | Panduan lengkap deploy Dokploy (13 bagian) |
+| `README.md` | Dokumentasi proyek |
+
+### File yang Diubah
+
+| File | Perubahan |
+|------|-----------|
+| `server/server.js` | Tambah `app.set('trust proxy', 1)` sebelum middleware |
+| `server/app.js` | CORS dikunci ke `APP_URL` di production, guard `SESSION_SECRET`, static cache, error handler untuk body parser |
+| `server/config/app.config.js` | Perbaikan indentasi |
+| `package.json` | Tambah `db:migrate`, `db:admin`, `test` (smoke test) |
+| `.env.example` | Tambah `ADMIN_*`, `RUN_DB_MIGRATE`, `RUN_DB_ADMIN` |
+| `docs/TASKS.md` | Tambah Tahap 13 (deployment) |
+| `docs/DECISIONS.md` | Tambah DEC-011 s/d DEC-016 |
+| `README.md` | Baru |
+
+### Hasil Pengujian
+
+| Pengujian | Hasil |
+|-----------|-------|
+| Smoke test (`npm test`) | ✅ 18/18 pass |
+| Start di `NODE_ENV=production` | ✅ `/api/health` kembali 200 + `uptime` |
+| Login via `X-Forwarded-Proto: https` | ✅ `Set-Cookie: ... HttpOnly; Secure; SameSite=Lax` |
+| Login tanpa `X-Forwarded-Proto` | ✅ Cookie TIDAK di-set (benar, sesi tidak bocor via HTTP) |
+| `SESSION_SECRET` default di production | ✅ App exit 1 dengan pesan fatal |
+| `db:migrate` di DB baru | ✅ Tabel dibuat, data tidak diubah |
+| `db:admin` buat baru | ✅ Admin dibuat dengan role superadmin |
+| `db:admin` idempotent | ✅ Tidak duplikat, password tidak berubah tanpa force |
+| `db:admin` password < 10 char | ✅ Ditolak, exit 1 |
+| `db:admin` + `ADMIN_FORCE_PASSWORD=true` | ✅ Password lama ditolak, baru diterima |
+
+### Langkah Berikutnya
+
+1. User menyelesaikan hardening VPS (swap, UFW, `ufw-docker`, log rotation) sesuai `docs/DEPLOYMENT.md`.
+2. Set DNS wildcard `*.spnbdigital.id` → IP VPS.
+3. Buat Application di Dokploy, connect ke repo GitHub ini.
+4. Isi environment variable sesuai `docs/DEPLOYMENT.md §5`.
+5. Mount volume `/app/database` dan `/app/public/qrcodes`.
+6. Deploy pertama dengan `RUN_DB_MIGRATE=true` dan `RUN_DB_ADMIN=true`.
+7. Login, ganti password, lalu kembalikan `RUN_DB_*` ke `false`.
 
 ---
 
@@ -411,4 +484,4 @@ Phase 9: ░░░░░░░░░░   0% (Testing - Belum dimulai)
 ---
 
 *Dokumen ini dibuat: 2026-10-14*
-*Terakhir diperbarui: 2026-10-14 23:01*
+*Terakhir diperbarui: 2026-12-16*
