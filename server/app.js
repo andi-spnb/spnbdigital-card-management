@@ -223,12 +223,24 @@ app.use((err, req, res, next) => {
     });
   }
 
+  // ApiError bawaan aplikasi (contoh: 401 kredensial salah, 403 forbidden)
+  // Message-nya aman untuk ditampilkan ke klien karena memang disusun
+  // untuk user, bukan stack trace.
+  if (err.name === 'ApiError' || err.constructor?.name === 'ApiError') {
+    return res.status(err.statusCode || 400).json({
+      success: false,
+      error: err.code || 'API_ERROR',
+      message: err.message
+    });
+  }
+
   // Default error response
   const statusCode = err.statusCode || 500;
+  const isProduction = config.app.env === 'production';
   res.status(statusCode).json({
     success: false,
     error: err.code || 'INTERNAL_ERROR',
-    message: config.app.env === 'development' ? err.message : 'Terjadi kesalahan pada server'
+    message: isProduction ? 'Terjadi kesalahan pada server' : err.message
   });
 });
 

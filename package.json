@@ -11,6 +11,7 @@
     "db:seed": "node server/scripts/seed-db.js",
     "db:reset": "node server/scripts/reset-db.js",
     "db:admin": "node server/scripts/setup-admin.js",
+    "diagnose": "node server/scripts/diagnose.js",
     "test": "node server/scripts/smoke-test.js"
   },
   "keywords": [

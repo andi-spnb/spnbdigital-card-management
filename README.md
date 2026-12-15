@@ -83,6 +83,7 @@ Ringkasan:
 | `npm start` | Jalankan server (default port 3000) |
 | `npm run dev` | Jalankan dengan nodemon |
 | `npm test` | Smoke test (tidak menulis database) |
+| `npm run diagnose` | Diagnostic deployment (cek DB, config, HTTP) |
 | `npm run db:sync` | Sinkronisasi model (development, alter table) |
 | `npm run db:migrate` | Buat tabel yang belum ada (production safe) |
 | `npm run db:seed` | Isi data contoh + admin default (development) |

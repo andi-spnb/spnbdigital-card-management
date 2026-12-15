@@ -391,17 +391,70 @@ Untuk perubahan yang bersifat destruktif (rename kolom, drop), jangan andalkan `
 
 ## 11. Troubleshooting
 
+**Langkah pertama selalu: jalankan diagnostic.**
+
+```bash
+# dari VPS
+DIAGNOSTIC_URL=https://card.spnbdigital.id \
+DIAGNOSTIC_USER=admin \
+DIAGNOSTIC_PASS=<password> \
+DIAGNOSTIC_CODE=<auth code> \
+npm run diagnose
+```
+
+Script ini memeriksa koneksi DB, isi tabel `users`, konfigurasi, dan endpoint HTTP termasuk POST login. Outputnya langsung menunjukkan bagian mana yang gagal.
+
 | Gejala | Penyebab | Perbaikan |
 |---|---|---|
 | Build gagal di `sqlite3` | Image Alpine | Pastikan build type `Dockerfile` (bukan Nixpacks Alpine) |
 | Container restart loop | `SESSION_SECRET` default | Set nilai random; app sengaja `exit(1)` |
 | 502 Bad Gateway | Container belum listen / port salah | Pastikan `PORT=3000` dan Container Port domain `3000` |
+| Login 401 "Username atau password salah" | Kredensial salah, atau tabel `users` kosong | Jalankan `npm run diagnose` untuk melihat isi tabel |
+| Login 403 "Akun dinonaktifkan" | `is_active=false` | Aktifkan via DB atau buat ulang admin |
 | Login sukses tapi tidak tersimpan | Cookie `Secure` ditolak | Cek `trust proxy` dan akses via HTTPS |
+| Login gagal + pesan "Terjadi kesalahan pada server" | Bug internal, bukan kredensial | Lihat `docker logs` untuk error asli |
 | Data hilang tiap deploy | Volume belum ada | Mount `/app/database` |
 | QR mengarah ke localhost | `PUBLIC_URL` salah | Set ke domain publik |
 | Rate limit memblokir semua user | Semua request terlihat dari IP Traefik/Cloudflare | Cek `trust proxy`; bila pakai Cloudflare aktifkan real-IP |
 | Sertifikat tidak terbit | DNS belum propagasi / orange cloud | Set grey cloud sementara, tunggu propagasi |
 | RAM habis | Build paralel / tanpa memory limit | Concurrency = 1, set Memory Limit per app |
+
+### 11.1 Login gagal 401: urutan diagnosis
+
+Kasus paling umum. Kerjakan berurutan.
+
+**Langkah 1: lihat log container.**
+
+```bash
+docker logs <container_id> --tail 50 | grep -i login
+```
+
+`LOGIN_FAILED — User tidak ditemukan` atau `Password salah` berarti kredensial tidak cocok. `SQLITE_ERROR: no such table` berarti migrasi belum jalan.
+
+**Langkah 2: jalankan diagnostic.**
+
+```bash
+DIAGNOSTIC_URL=https://card.spnbdigital.id \
+DIAGNOSTIC_USER=admin \
+DIAGNOSTIC_PASS=<password-yang-dicoba> \
+DIAGNOSTIC_CODE=<auth-code> \
+npm run diagnose
+```
+
+Interpretasi hasil:
+
+- `Tabel users kosong` → admin belum dibuat. Set `RUN_DB_ADMIN=true` + `ADMIN_PASSWORD=<kuat>` di environment, lalu Redeploy.
+- `User "admin" tidak ditemukan` → username berbeda. Cek `ADMIN_USERNAME` di environment.
+- `User "admin" ditemukan, aktif` tapi HTTP test gagal 401 → password atau auth code salah. Reset dengan `ADMIN_FORCE_PASSWORD=true` + `ADMIN_PASSWORD=<baru>`, Redeploy, lalu ganti password.
+- `POST /api/auth/login — 200, cookie HttpOnly + Secure` → login sebenarnya berhasil; masalahnya di browser (cookie diblokir).
+
+**Langkah 3: pastikan auth code sesuai.**
+
+Form login meminta tiga field: username, password, dan auth code. Auth code berasal dari `ADMIN_AUTH_CODE` di environment, bukan dari seed. Nilai `SPNB2026` hanya berlaku untuk development.
+
+**Langkah 4: tunggu rate limit reset.**
+
+Login rate limit adalah 5 percobaan gagal per 15 menit per IP. Setelah melebihi, endpoint mengembalikan 429 dan Anda harus menunggu 15 menit. Restart container ikut mereset karena penyimpanan hitungan ada di memori proses.
 
 Log:
 

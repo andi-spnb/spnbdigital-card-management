@@ -59,7 +59,9 @@ const asyncHandler = (fn) => {
 const errorHandler = (err, req, res, next) => {
   console.error('Error:', err);
 
-  // ApiError
+  // ApiError bawaan aplikasi (contoh: 401 kredensial salah, 403 forbidden)
+  // Message-nya aman untuk ditampilkan ke klien karena memang disusun
+  // untuk user, bukan stack trace.
   if (err instanceof ApiError) {
     return res.status(err.statusCode).json({
       success: false,
